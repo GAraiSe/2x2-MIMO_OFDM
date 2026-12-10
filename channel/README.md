@@ -1,4 +1,4 @@
-# `channel/` — Kênh Rayleigh đa đường 2×2 + AWGN (Thành viên 3)
+# `channel/` — Kênh Rayleigh đa đường 2×2 + AWGN (Lê Tuấn Minh)
 
 Khối **Kênh** trong sơ đồ hệ thống (kế hoạch mục 2.1):
 
