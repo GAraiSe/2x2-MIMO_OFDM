@@ -1,5 +1,4 @@
-# `rx/` — Khối thu OFDM, Giải mã SFBC (MMSE/ZF) và 16-QAM Gray (Nguyễn Thành Vinh — Thành viên 4)
-
+# `rx/` — Khối thu OFDM, Giải mã SFBC (MMSE/ZF) và 16-QAM Gray
 Khối **Thu** trong sơ đồ hệ thống 2×2 MIMO-OFDM (kế hoạch mục 2.1):
 
 ```
