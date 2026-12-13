@@ -1,0 +1,988 @@
+\documentclass[12pt,a4paper]{article}
+
+% ==============================================================================
+% GÓI LỆNH TIẾNG VIỆT & FONT CHỮ (CHUẨN PDFLATEX / OVERLEAF - GIỐNG BẢN MẪU)
+% ==============================================================================
+\usepackage[utf8]{inputenc}
+\usepackage[T5]{fontenc}
+\usepackage[vietnamese]{babel}
+\usepackage{mathptmx} % Font Times New Roman (VnNimbusRomanNo9L trên pdfLaTeX)
+
+% ==============================================================================
+% CĂN LỀ, ĐỊNH DẠNG TRANG & TIÊU ĐỀ
+% ==============================================================================
+\usepackage[a4paper, top=2.5cm, bottom=2.5cm, left=3.0cm, right=2.0cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\setlength{\parindent}{1.0cm}
+\setlength{\parskip}{4pt}
+\usepackage{indentfirst}
+
+% ==============================================================================
+% TOÁN HỌC, BẢNG BIỂU, HÌNH VẼ TIKZ & LIÊN KẾT
+% ==============================================================================
+\usepackage{amsmath, amssymb, amsfonts, mathrsfs, bm}
+\usepackage{array, booktabs, multirow, longtable, tabularx}
+\usepackage{graphicx, float, caption, subcaption}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, calc, shapes.geometric, fit, backgrounds}
+
+\usepackage[unicode, colorlinks=true, linkcolor=black, citecolor=blue!70!black, urlcolor=blue!70!black]{hyperref}
+
+% Đổi tên danh mục sang Tiếng Việt chuẩn
+\AtBeginDocument{%
+    \renewcommand{\contentsname}{MỤC LỤC}%
+    \renewcommand{\listfigurename}{DANH MỤC HÌNH ẢNH}%
+    \renewcommand{\listtablename}{DANH MỤC BẢNG}%
+    \renewcommand{\refname}{TÀI LIỆU THAM KHẢO}%
+    \renewcommand{\figurename}{Hình}%
+    \renewcommand{\tablename}{Bảng}%
+}
+
+% Định dạng tiêu đề Chương (\section) giống bản mẫu ("CHƯƠNG 1: CƠ SỞ LÝ THUYẾT")
+\titleformat{\section}
+  {\normalfont\Large\bfseries\centering}
+  {CHƯƠNG \thesection:}
+  {0.5em}
+  {}
+\titlespacing*{\section}{0pt}{10pt}{14pt}
+
+\titleformat{\subsection}
+  {\normalfont\large\bfseries}
+  {\thesubsection}
+  {0.6em}
+  {}
+
+\titleformat{\subsubsection}
+  {\normalfont\normalsize\bfseries}
+  {\thesubsubsection}
+  {0.6em}
+  {}
+
+% Đánh số bảng theo mục (ví dụ Bảng 1.1, Bảng 2.1) và hình liên tục giống bản mẫu
+\numberwithin{table}{section}
+
+% Header & Footer
+\setlength{\headheight}{15pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textit{Báo cáo môn học: Thông tin số (ET3250)}}
+\fancyhead[R]{\small\textit{Đề tài 8: Hệ thống 2$\times$2 MIMO-OFDM}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% Ký hiệu toán học viết tắt tiện dụng
+\newcommand{\CN}{\mathcal{CN}}
+\newcommand{\Normal}{\mathcal{N}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\herm}{\mathsf{H}}
+\newcommand{\tran}{\mathsf{T}}
+
+\begin{document}
+
+% ==============================================================================
+% TRANG BÌA (COVER PAGE)
+% ==============================================================================
+\begin{titlepage}
+    \begin{tikzpicture}[remember picture, overlay]
+        \draw[line width=1.5pt]
+            ($(current page.north west) + (2.0cm,-1.8cm)$)
+            rectangle
+            ($(current page.south east) + (-1.5cm,1.8cm)$);
+        \draw[line width=0.5pt]
+            ($(current page.north west) + (2.15cm,-1.95cm)$)
+            rectangle
+            ($(current page.south east) + (-1.65cm,1.95cm)$);
+    \end{tikzpicture}
+
+    \centering
+    \vspace*{0.4cm}
+    {\large\bfseries ĐẠI HỌC BÁCH KHOA HÀ NỘI}\\[4pt]
+    {\large\bfseries TRƯỜNG ĐIỆN -- ĐIỆN TỬ}\\[10pt]
+    \rule{6cm}{0.8pt}
+
+    \vspace{1.8cm}
+    {\LARGE\bfseries BÁO CÁO MÔN HỌC}\\[10pt]
+    {\huge\bfseries THÔNG TIN SỐ}\\[1.4cm]
+
+    \begin{minipage}{0.88\textwidth}
+        \centering
+        {\Large\bfseries Đề tài 8: Mô phỏng hệ thống 2$\times$2 MIMO-OFDM trên kênh Rayleigh đa đường có nhiễu trắng Gauss cộng (AWGN), điều chế 16-QAM Gray, mã hóa SFBC kiểu Alamouti và cân bằng MMSE. Đánh giá chất lượng bằng BER, SER}
+    \end{minipage}
+
+    \vspace{1.8cm}
+    \renewcommand{\arraystretch}{1.35}
+    \begin{tabular}{|>{\raggedright\arraybackslash}p{6.5cm}|>{\centering\arraybackslash}p{3.2cm}|}
+        \hline
+        \textbf{Họ và tên} & \textbf{MSSV} \\ \hline
+        Thành viên 1 (Nhóm trưởng) & 202xxxxx \\ \hline
+        Thành viên 2 & 202xxxxx \\ \hline
+        Thành viên 3 & 202xxxxx \\ \hline
+        Thành viên 4 & 202xxxxx \\ \hline
+        Thành viên 5 & 202xxxxx \\ \hline
+    \end{tabular}
+
+    \vspace{1.4cm}
+    {\large\bfseries Giảng viên hướng dẫn: PGS. TS. Nguyễn Hữu Thanh}
+
+    \vfill
+    {\large\bfseries Hà Nội, 2026}
+    \vspace*{0.4cm}
+\end{titlepage}
+
+% ==============================================================================
+% CÁC TRANG ĐẦU BÁO CÁO (FRONT MATTER)
+% ==============================================================================
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+\section*{GIỚI THIỆU CHỦ ĐỀ}
+\begin{itemize}[leftmargin=1.2cm, itemsep=4pt]
+    \item \textbf{Môn học:} Thông Tin Số
+    \item \textbf{Mã học phần:} ET3250
+    \item \textbf{Mã lớp:} \textit{[Điền mã lớp học phần]}
+    \item \textbf{Học kỳ:} 20261
+    \item \textbf{Chủ đề:} Đề tài 8 -- Mô phỏng hệ thống $2\times 2$ MIMO-OFDM trên kênh truyền Rayleigh đa đường có nhiễu trắng Gauss cộng (AWGN), điều chế 16-QAM Gray, mã hóa SFBC kiểu Alamouti và cân bằng MMSE. Đánh giá chất lượng bằng tỷ lệ lỗi bit (BER) và tỷ lệ lỗi ký hiệu (SER).
+    \item \textbf{Mục tiêu:}
+    \begin{enumerate}[label=\arabic*., leftmargin=0.8cm, itemsep=3pt]
+        \item Tìm hiểu cơ sở lý thuyết về hệ thống đa sóng mang trực giao OFDM sử dụng tiền tố vòng (CP), kênh truyền fading đa đường Rayleigh, nhiễu trắng AWGN và điều chế 16-QAM vuông gán mã Gray.
+        \item Nghiên cứu kỹ thuật phân tập không gian--tần số SFBC kiểu Alamouti trên cấu hình $2\times 2$ MIMO-OFDM, xây dựng mô hình ma trận kênh tương đương trên từng cặp sóng mang và thiết kế bộ cân bằng tuyến tính MMSE / ZF có hiệu chỉnh hệ số khuếch đại.
+        \item Xây dựng chương trình mô phỏng toàn chuỗi phát--kênh--thu trên MATLAB và đánh giá định lượng hiệu năng hệ thống (BER, SER, biểu đồ chòm sao, đối chứng với hệ thống $1\times 1$ SISO-OFDM và bộ thu ZF).
+    \end{enumerate}
+\end{itemize}
+
+\newpage
+\section*{LỜI MỞ ĐẦU}
+\addcontentsline{toc}{section}{LỜI MỞ ĐẦU}
+
+Các hệ thống thông tin số hiện đại đóng vai trò nền tảng trong hạ tầng viễn thông không dây thế hệ mới. Nhu cầu truyền dẫn dữ liệu tốc độ cao với độ tin cậy lớn và hiệu suất sử dụng phổ tối ưu đòi hỏi hệ thống thu phát phải khắc phục đồng thời hai trở ngại vật lý nghiêm trọng của kênh truyền vô tuyến băng rộng: hiện tượng nhiễu xuyên ký hiệu (Intersymbol Interference -- ISI) do lan truyền đa đường và hiện tượng suy giảm sâu (deep fading) do giao thoa triệt tiêu giữa các tia phản xạ.
+
+Để giải quyết bài toán ISI trên kênh chọn lọc tần số, kỹ thuật ghép kênh phân chia theo tần số trực giao OFDM (\textit{Orthogonal Frequency Division Multiplexing}) kết hợp tiền tố vòng (\textit{Cyclic Prefix} -- CP) cho phép chia băng thông rộng thành nhiều sóng mang con băng hẹp trực giao, chuyển kênh đa đường phức tạp trong miền thời gian thành các kênh con phẳng dạng nhân vô hướng trong miền tần số. Tuy nhiên, bản thân OFDM chưa tạo ra độ lợi phân tập không gian: nếu một sóng mang con rơi vào hố fading sâu của kênh Rayleigh, tỷ lệ lỗi trên sóng mang đó vẫn tăng vọt.
+
+Việc kết hợp OFDM với công nghệ đa anten MIMO (\textit{Multiple-Input Multiple-Output}), cụ thể là mã hóa khối không gian--tần số SFBC (\textit{Space-Frequency Block Coding}) kiểu Alamouti trên hai anten phát và hai anten thu ($2\times 2$ MIMO-OFDM), cho phép khai thác phân tập không gian bậc 4 mà không làm giảm tốc độ truyền ký hiệu cũng như không cần phản hồi thông tin trạng thái kênh về phía phát. Đặc biệt, khi kênh có độ trải trễ lớn làm đáp ứng tần số giữa hai sóng mang liền kề chênh lệch nhau, việc sử dụng bộ cân bằng tuyến tính MMSE (\textit{Minimum Mean Square Error}) kèm bước hiệu chỉnh độ lợi cho chòm sao điều chế nhiều mức 16-QAM mã Gray giúp hệ thống khử hiệu quả giao thoa liên ký hiệu và kìm hãm hiện tượng khuếch đại nhiễu.
+
+Trong khuôn khổ bài tập lớn học phần ``Thông tin số'', nhóm chúng em thực hiện Đề tài 8: mô phỏng và đánh giá chất lượng hệ thống $2\times 2$ MIMO-OFDM sử dụng điều chế 16-QAM Gray, mã hóa SFBC kiểu Alamouti và bộ cân bằng MMSE trên kênh truyền Rayleigh đa đường cộng nhiễu trắng AWGN thông qua hai chỉ tiêu BER và SER.
+
+Nhóm chúng em xin gửi lời cảm ơn chân thành tới giảng viên hướng dẫn đã tận tình giảng dạy và định hướng chuyên môn trong suốt quá trình học tập và thực hiện đề tài. Do thời gian và kinh nghiệm còn hạn chế, báo cáo khó tránh khỏi những thiếu sót; nhóm rất mong nhận được những ý kiến đóng góp quý báu của thầy/cô để hoàn thiện hơn.
+
+Chúng em xin chân thành cảm ơn!
+
+\newpage
+\section*{BẢNG PHÂN CÔNG NHIỆM VỤ}
+\addcontentsline{toc}{section}{BẢNG PHÂN CÔNG NHIỆM VỤ}
+
+\renewcommand{\arraystretch}{1.35}
+\begin{table}[H]
+\centering
+\begin{tabularx}{\textwidth}{|>{\centering\arraybackslash}p{1.0cm}|>{\raggedright\arraybackslash}p{3.6cm}|X|}
+\hline
+\textbf{STT} & \textbf{Họ tên} & \textbf{Công việc phụ trách} \\ \hline
+1 & Thành viên 1 \newline \textit{(Nhóm trưởng)} & \textbf{Kiến trúc chung \& tích hợp hệ thống:} Chốt tham số mô phỏng, quy ước chuẩn hóa năng lượng ($E_s=1$, quy đổi $E_{b,\text{hữu ích}}/N_0 \to N_0$), giao diện dữ liệu giữa các khối (\texttt{config.m}, \texttt{main.m}, \texttt{run\_selftest.m}); biên tập tổng quan và kết luận báo cáo. \\ \hline
+2 & Thành viên 2 & \textbf{Khối phát (Transmitter):} Sinh chuỗi bit ngẫu nhiên, điều chế 16-QAM vuông gán mã Gray chuẩn hóa $E_s=1$, mã hóa SFBC Alamouti trên từng cặp sóng mang liền kề, biến đổi IFFT trực giao và chèn tiền tố vòng CP (\texttt{tx/}). \\ \hline
+3 & Thành viên 3 & \textbf{Khối kênh truyền (Channel):} Xây dựng mô hình 4 liên kết Rayleigh đa đường theo 3 profile (\texttt{main}, \texttt{flat}, \texttt{long}), tích chập tuyến tính miền thời gian, trích xuất CSI lý tưởng bằng DFT thông thường và cộng nhiễu phức AWGN (\texttt{channel/}). \\ \hline
+4 & Thành viên 4 & \textbf{Khối thu \& cân bằng (Receiver):} Loại bỏ CP, biến đổi FFT trực giao, ghép vector quan sát từng cặp sóng mang, thiết kế bộ giải mã và cân bằng SFBC-MMSE (kèm hiệu chỉnh hệ số khuếch đại $g_i$) và SFBC-ZF, giải điều chế cứng 16-QAM (\texttt{rx/}). \\ \hline
+5 & Thành viên 5 & \textbf{Đánh giá Monte Carlo \& trực quan hóa:} Xây dựng mô phỏng đối chứng $1\times 1$ SISO-OFDM và chuẩn lý thuyết AWGN, chạy quét Monte Carlo theo lô, xuất bảng số liệu, đồ thị BER/SER, biểu đồ chòm sao và thiết kế slide thuyết trình. \\ \hline
+\end{tabularx}
+\end{table}
+
+\newpage
+\tableofcontents
+\newpage
+\listoffigures
+\newpage
+\listoftables
+
+% ==============================================================================
+% CHƯƠNG 1: CƠ SỞ LÝ THUYẾT (NỘI DUNG CHÍNH)
+% ==============================================================================
+\newpage
+\setcounter{page}{1}
+\section{CƠ SỞ LÝ THUYẾT}
+
+Chương này trình bày toàn bộ nền tảng lý thuyết phục vụ thiết kế và mô phỏng hệ thống $2\times 2$ MIMO-OFDM trong Đề tài 8. Nội dung đi từ nguyên lý truyền dẫn đa sóng mang trực giao OFDM và tiền tố vòng (CP), mô hình nhiễu trắng Gauss cộng (AWGN) và quy ước chuẩn hóa năng lượng, kỹ thuật điều chế 16-QAM vuông gán mã Gray, mô hình kênh truyền đa đường Rayleigh chọn lọc tần số, cho tới kỹ thuật phân tập phát--thu không gian--tần số SFBC kiểu Alamouti, thuật toán cân bằng tuyến tính MMSE/ZF và các chỉ tiêu đánh giá chất lượng BER, SER.
+
+% ------------------------------------------------------------------------------
+% 1.1 HỆ THỐNG OFDM
+% ------------------------------------------------------------------------------
+\subsection{Hệ thống ghép kênh phân chia theo tần số trực giao (OFDM)}
+
+\subsubsection{Lịch sử phát triển và ứng dụng của OFDM}
+Ghép kênh phân chia theo tần số trực giao (\textit{Orthogonal Frequency Division Multiplexing} -- OFDM) là trường hợp đặc biệt của truyền dẫn đa sóng mang, trong đó các sóng mang phụ (\textit{subcarriers}) được đặt cách đều nhau một khoảng tần số thỏa mãn điều kiện trực giao toán học. Nhờ tính trực giao này, phổ của các sóng mang con được phép chồng lấn lên nhau mà máy thu vẫn tách riêng được từng luồng dữ liệu không gây nhiễu xuyên kênh con (ICI), giúp tiết kiệm đáng kể băng thông so với ghép kênh phân chia theo tần số cổ điển (FDM) \cite{thanh_lecture, vannee2000}.
+
+Ý tưởng truyền dẫn đa sóng mang chồng phổ được R. W. Chang đề xuất từ năm 1966. Đến năm 1971, Weinstein và Ebert chứng minh rằng quá trình điều chế và giải điều chế ngân hàng sóng mang trực giao có thể thực hiện hoàn toàn bằng số thông qua cặp biến đổi Fourier rời rạc ngược và thuận (IDFT/DFT), trong thực tế được tăng tốc bằng thuật toán biến đổi Fourier nhanh (IFFT/FFT) \cite{vannee2000}. Năm 1980, Peled và Ruiz bổ sung kỹ thuật tiền tố vòng (\textit{Cyclic Prefix} -- CP), giải quyết triệt để bài toán duy trì tính trực giao trên kênh phân tán đa đường. Ngày nay, OFDM kết hợp với kỹ thuật đa anten MIMO (MIMO-OFDM) đã trở thành công nghệ lớp vật lý cốt lõi của hầu hết các chuẩn vô tuyến băng rộng như Wi-Fi (IEEE 802.11a/g/n/ac/ax), phát thanh--truyền hình số (DAB, DVB-T) và mạng di động 4G LTE, 5G NR \cite{goldsmith2005}.
+
+\subsubsection{Các ưu điểm và nhược điểm của hệ thống OFDM}
+\textbf{Ưu điểm chính:}
+\begin{itemize}[leftmargin=0.8cm, itemsep=2pt]
+    \item \textbf{Khả năng chống nhiễu xuyên ký hiệu (ISI) vượt trội:} Khi độ dài tiền tố vòng CP lớn hơn hoặc bằng độ trễ trải rộng cực đại của kênh đa đường, toàn bộ giao thoa từ khối OFDM trước bị hấp thụ vào vùng CP và bị loại bỏ trước khi biến đổi FFT.
+    \item \textbf{Đơn giản hóa cân bằng kênh ở miền tần số:} Thay vì phải dùng bộ lọc cân bằng miền thời gian nhiều tap phức tạp như hệ thống đơn sóng mang, OFDM biến kênh chọn lọc tần số băng rộng thành $N_{\mathrm{FFT}}$ kênh con phẳng song song, cho phép cân bằng độc lập trên từng sóng mang (hoặc từng cặp sóng mang trong SFBC).
+    \item \textbf{Hiệu suất sử dụng phổ cao và triển khai số hiệu quả:} Các sóng mang con chồng phổ khít nhau và toàn bộ khâu điều chế/giải điều chế sóng mang con được thực hiện bằng cặp thuật toán IFFT/FFT với độ phức tạp $\mathcal{O}(N_{\mathrm{FFT}}\log_2 N_{\mathrm{FFT}})$.
+\end{itemize}
+
+\textbf{Nhược điểm cần lưu ý:}
+\begin{itemize}[leftmargin=0.8cm, itemsep=2pt]
+    \item \textbf{Tỷ số công suất đỉnh trên công suất trung bình (PAPR) cao:} Tín hiệu miền thời gian là tổng của nhiều thành phần điều hòa độc lập nên biên độ dao động mạnh, dễ bị méo phi tuyến tại bộ khuếch đại công suất cao tần.
+    \item \textbf{Tổn hao hiệu suất do tiền tố vòng CP:} Chuỗi CP là bản sao lặp lại không mang thông tin mới nên tiêu tốn thêm thời gian truyền dẫn và một phần năng lượng phát.
+    \item \textbf{Nhạy cảm với sai lệch đồng bộ tần số và hiệu ứng Doppler:} Dịch tần số sóng mang hoặc kênh biến thiên nhanh trong một chu kỳ khối OFDM sẽ phá vỡ điều kiện trực giao và sinh nhiễu giữa các sóng mang con (ICI).
+\end{itemize}
+
+\subsubsection{So sánh truyền dẫn đơn sóng mang và đa sóng mang}
+Trong truyền dẫn đơn sóng mang (\textit{Single-Carrier} -- SC) băng rộng, dữ liệu tốc độ cao có chu kỳ ký hiệu $T_s$ rất ngắn. Khi truyền qua kênh vô tuyến đa đường có độ trải trễ cực đại $\tau_{\max} \gtrsim T_s$ (tương đương băng thông tín hiệu lớn hơn nhiều so với băng thông kết hợp $B_c$ của kênh), mỗi ký hiệu thu bị chồng lấn bởi hàng loạt ký hiệu lân cận, gây ra hiện tượng ISI nặng nề \cite{thanh_lecture, proakis2008}.
+
+Ngược lại, hệ thống OFDM chia luồng dữ liệu thành $N_{\mathrm{FFT}}$ luồng song song tốc độ thấp. Chu kỳ hữu ích của một khối OFDM được kéo dài gấp $N_{\mathrm{FFT}}$ lần: $T_{\mathrm{sub}} = N_{\mathrm{FFT}} T_s \gg \tau_{\max}$. Nhờ đó, băng thông mỗi sóng mang con $\Delta f = 1/T_{\mathrm{sub}}$ trở nên nhỏ hơn băng thông kết hợp $B_c$, giúp đáp ứng tần số kênh trên từng sóng mang con có thể coi là phẳng (Hình~\ref{fig:fdm_vs_ofdm}).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.92, >=Stealth]
+    % (a) FDM cổ điển
+    \begin{scope}[xshift=0cm]
+        \draw[->, thick] (-0.3,0) -- (6.2,0) node[right] {\small $f$};
+        \draw[->, thick] (0,-0.2) -- (0,2.2) node[above] {\small $|S(f)|$};
+        \foreach \x in {0.8, 2.2, 3.6, 5.0} {
+            \draw[thick, blue!75!black, fill=blue!12] (\x-0.45,0) .. controls (\x-0.25,1.6) and (\x+0.25,1.6) .. (\x+0.45,0);
+        }
+        \draw[<->, red!75!black] (1.25,0.45) -- (1.75,0.45) node[midway, above, font=\scriptsize] {Dải bảo vệ};
+        \node[font=\small\bfseries] at (3.0,-0.65) {(a) Ghép kênh FDM thông thường};
+    \end{scope}
+
+    % (b) OFDM trực giao
+    \begin{scope}[xshift=8.0cm]
+        \draw[->, thick] (-0.3,0) -- (6.2,0) node[right] {\small $f$};
+        \draw[->, thick] (0,-0.2) -- (0,2.2) node[above] {\small $|S(f)|$};
+        \foreach \k/\col in {1/blue!80!black, 2/teal!80!black, 3/orange!85!black, 4/purple!80!black, 5/red!80!black} {
+            \pgfmathsetmacro{\xc}{0.5 + 0.85*\k}
+            % samples=60 (chẵn) trên đoạn đối xứng [-1.7, 1.7] tránh hoàn toàn điểm x = 0
+            \draw[thick, \col, domain=-1.7:1.7, samples=60]
+                plot ({\xc + \x}, {1.55 * sin(180*\x/0.85) / (3.1415926*\x/0.85)});
+            \draw[dashed, gray!70] (\xc,0) -- (\xc,1.55);
+        }
+        \draw[<->, black] (1.35,1.75) -- (2.20,1.75) node[midway, above, font=\scriptsize] {$\Delta f = 1/T_{\mathrm{sub}}$};
+        \node[font=\small\bfseries] at (3.0,-0.65) {(b) Đa sóng mang trực giao OFDM (chồng phổ)};
+    \end{scope}
+\end{tikzpicture}
+\caption{So sánh phân bố phổ giữa FDM cổ điển và đa sóng mang trực giao OFDM.}
+\label{fig:fdm_vs_ofdm}
+\end{figure}
+
+\subsubsection{Kiến trúc OFDM, cặp biến đổi IFFT/FFT đơn vị và tiền tố vòng (CP)}
+Sơ đồ khối tổng quát của một nhánh thu phát OFDM băng gốc rời rạc được minh họa trên Hình~\ref{fig:ofdm_arch}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=0.55cm and 0.65cm,
+    blk/.style={draw, thick, rounded corners=2pt, minimum height=0.95cm, minimum width=1.85cm, align=center, font=\footnotesize, fill=blue!6},
+    chblk/.style={draw, thick, rounded corners=2pt, minimum height=0.95cm, minimum width=2.2cm, align=center, font=\footnotesize, fill=orange!12},
+    arr/.style={->, >=Stealth, thick}
+]
+    % Nhánh phát
+    \node[blk] (map) {Điều chế số\\(16-QAM)};
+    \node[blk, right=of map] (sp) {S/P \& Mã hóa\\miền tần số};
+    \node[blk, right=of sp] (ifft) {IFFT đơn vị\\($\sqrt{N}\cdot\mathrm{IFFT}$)};
+    \node[blk, right=of ifft] (cp) {Chèn CP\\($+N_{\mathrm{CP}}$ mẫu)};
+
+    % Kênh
+    \node[chblk, below=0.95cm of cp] (ch) {Kênh đa đường $h[\ell]$\\+ Nhiễu AWGN $w[n]$};
+
+    % Nhánh thu
+    \node[blk, left=of ch] (rmcp) {Bỏ CP\\($-N_{\mathrm{CP}}$ mẫu)};
+    \node[blk, left=of rmcp] (fft) {FFT đơn vị\\($\mathrm{FFT}/\sqrt{N}$)};
+    \node[blk, left=of fft] (eq) {Cân bằng kênh\\(MMSE / ZF)};
+    \node[blk, below=0.85cm of eq] (demap) {Giải điều chế\\(16-QAM)};
+
+    % Mũi tên
+    \draw[arr] ([xshift=-0.8cm]map.west) -- node[above, font=\scriptsize] {Bit phát} (map.west);
+    \draw[arr] (map) -- node[above, font=\scriptsize] {$s[k]$} (sp);
+    \draw[arr] (sp) -- node[above, font=\scriptsize] {$X[k]$} (ifft);
+    \draw[arr] (ifft) -- node[above, font=\scriptsize] {$x[n]$} (cp);
+    \draw[arr] (cp.south) -- node[right, font=\scriptsize] {$x_{\mathrm{cp}}[n]$} (ch.north);
+    \draw[arr] (ch) -- node[above, font=\scriptsize] {$y_{\mathrm{cp}}[n]$} (rmcp);
+    \draw[arr] (rmcp) -- node[above, font=\scriptsize] {$y[n]$} (fft);
+    \draw[arr] (fft) -- node[above, font=\scriptsize] {$Y[k]$} (eq);
+    \draw[arr] (eq.south) -- node[right, font=\scriptsize] {$z[k]$} (demap.north);
+    \draw[arr] (demap.west) -- node[above, font=\scriptsize] {Bit thu} ([xshift=-0.8cm]demap.west);
+\end{tikzpicture}
+\caption{Kiến trúc xử lý tín hiệu băng gốc rời rạc của hệ thống OFDM.}
+\label{fig:ofdm_arch}
+\end{figure}
+
+\paragraph{a) Cặp biến đổi IFFT/FFT chuẩn hóa đơn vị (Unitary Transform):}
+Xét một khối OFDM có $N = N_{\mathrm{FFT}}$ sóng mang con, đánh chỉ số từ $k = 0$ đến $N-1$. Gọi $X[k]$ là ký hiệu phức phát trên sóng mang con thứ $k$. Trong đồ án này, hệ thống sử dụng cặp biến đổi IFFT/FFT \textbf{chuẩn hóa đơn vị} (\textit{orthonormal}):
+\begin{align}
+    x[n] &= \frac{1}{\sqrt{N}} \sum_{k=0}^{N-1} X[k]\,e^{j\frac{2\pi kn}{N}}, \qquad n = 0, 1, \dots, N-1, \label{eq:unitary_ifft}\\
+    Y[k] &= \frac{1}{\sqrt{N}} \sum_{n=0}^{N-1} y[n]\,e^{-j\frac{2\pi kn}{N}}, \qquad k = 0, 1, \dots, N-1. \label{eq:unitary_fft}
+\end{align}
+Lưu ý rằng hàm \texttt{ifft} mặc định của MATLAB chia cho $N$ còn hàm \texttt{fft} không chia, do đó phép chuẩn hóa đơn vị trong~\eqref{eq:unitary_ifft}--\eqref{eq:unitary_fft} được thực hiện chính xác bằng $\sqrt{N}\cdot\mathrm{ifft}(\cdot)$ ở phía phát và $\mathrm{fft}(\cdot)/\sqrt{N}$ ở phía thu.
+
+Việc sử dụng biến đổi đơn vị mang lại hai tính chất toán học then chốt dựa trên đẳng thức trực giao rời rạc $\sum_{n=0}^{N-1} e^{j2\pi(k-m)n/N} = N\,\delta[k-m]$ (với ma trận Fourier đơn vị $\mathbf{F}$ thỏa $\mathbf{F}^\herm \mathbf{F} = \mathbf{I}_N$):
+\begin{enumerate}[label=\arabic*., leftmargin=0.8cm, itemsep=2pt]
+    \item \textbf{Bảo toàn công suất tín hiệu (Định lý Parseval):} Công suất trung bình mỗi mẫu miền thời gian bằng đúng năng lượng ký hiệu trung bình trên mỗi sóng mang miền tần số:
+    \begin{equation}
+        \sum_{n=0}^{N-1} |x[n]|^2 = \sum_{k=0}^{N-1} |X[k]|^2 \implies \E\big[|x[n]|^2\big] = \E\big[|X[k]|^2\big].
+    \end{equation}
+    \item \textbf{Bảo toàn phân bố nhiễu trắng:} Nếu vector nhiễu miền thời gian $\mathbf{w} \sim \CN(\mathbf{0}, N_0 \mathbf{I}_N)$, thì vector nhiễu sau FFT $\mathbf{N} = \mathbf{F}\mathbf{w}$ có hiệp phương sai $\E[\mathbf{N}\mathbf{N}^\herm] = \mathbf{F}(N_0\mathbf{I}_N)\mathbf{F}^\herm = N_0\mathbf{I}_N$. Như vậy, nhiễu trên các sóng mang con vẫn độc lập từng đôi và giữ nguyên phương sai $N_0$ như ở miền thời gian.
+\end{enumerate}
+
+\paragraph{b) Tiền tố vòng (Cyclic Prefix -- CP) và sự chuyển đổi sang tích chập vòng:}
+Để chống ISI trên kênh đa đường, trước khi phát khối mẫu $x[0], \dots, x[N-1]$, máy phát sao chép $N_{\mathrm{CP}}$ mẫu cuối cùng của khối và gắn lên đầu khối đó (Hình~\ref{fig:cp_structure}), tạo thành khối mở rộng dài $N + N_{\mathrm{CP}}$ mẫu:
+\begin{equation}
+    x_{\mathrm{cp}}[m] =
+    \begin{cases}
+        x[m + N - N_{\mathrm{CP}}], & 0 \le m < N_{\mathrm{CP}}, \\
+        x[m - N_{\mathrm{CP}}], & N_{\mathrm{CP}} \le m < N + N_{\mathrm{CP}}.
+    \end{cases}
+    \label{eq:cp_insert}
+\end{equation}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.95, >=Stealth]
+    % CP box
+    \draw[thick, fill=orange!20] (0,0) rectangle (2.6,1.0);
+    \node[font=\footnotesize\bfseries] at (1.3,0.65) {Tiền tố vòng (CP)};
+    \node[font=\scriptsize] at (1.3,0.28) {$N_{\mathrm{CP}}$ mẫu cuối};
+
+    % Useful data box
+    \draw[thick, fill=blue!10] (2.6,0) rectangle (10.6,1.0);
+    \node[font=\footnotesize\bfseries] at (5.5,0.5) {Phần dữ liệu OFDM hữu ích ($N_{\mathrm{FFT}}$ mẫu)};
+
+    % Tail copied region
+    \draw[thick, dashed, fill=orange!12] (8.0,0) rectangle (10.6,1.0);
+    \node[font=\scriptsize] at (9.3,0.5) {$N_{\mathrm{CP}}$ mẫu cuối};
+
+    % Curved arrow showing copy
+    \draw[->, thick, red!75!black] (9.3,1.05) .. controls (7.5,1.85) and (3.1,1.85) ..
+        node[midway, above, font=\scriptsize\bfseries] {Sao chép lên đầu khối} (1.3,1.05);
+
+    % Dimension arrows
+    \draw[<->] (0,-0.35) -- (2.6,-0.35) node[midway, below, font=\scriptsize] {$N_{\mathrm{CP}} = 16$};
+    \draw[<->] (2.6,-0.35) -- (10.6,-0.35) node[midway, below, font=\scriptsize] {$N_{\mathrm{FFT}} = 64$};
+    \draw[<->] (0,-0.95) -- (10.6,-0.95) node[midway, below, font=\scriptsize] {Tổng độ dài khối phát: $N_{\mathrm{FFT}} + N_{\mathrm{CP}} = 80$ mẫu};
+\end{tikzpicture}
+\caption{Cấu trúc một khối OFDM miền thời gian sau khi chèn tiền tố vòng CP.}
+\label{fig:cp_structure}
+\end{figure}
+
+Giả sử kênh truyền đa đường tĩnh trong phạm vi một khối OFDM, gồm các đường trễ rời rạc $d_\ell \in \{d_1, \dots, d_L\}$ (tính bằng mẫu) với độ trễ cực đại $d_{\max} = \max_\ell d_\ell < N$. Tín hiệu qua kênh chịu tích chập tuyến tính $y_{\mathrm{cp}}[m] = \sum_{\ell=1}^{L} h[\ell]\,x_{\mathrm{cp}}[m - d_\ell] + w_{\mathrm{cp}}[m]$. Khi độ dài CP thỏa mãn điều kiện không ISI:
+\begin{equation}
+    N_{\mathrm{CP}} \ge d_{\max},
+    \label{eq:cp_cond}
+\end{equation}
+(với các tap liên tiếp $0, 1, \dots, L-1$ thì $d_{\max} = L-1$, tương đương $N_{\mathrm{CP}} \ge L-1$), hai hệ quả quan trọng đồng thời xảy ra:
+\begin{itemize}[leftmargin=0.8cm, itemsep=2pt]
+    \item Toàn bộ phần đuôi năng lượng trễ của khối OFDM liền trước chỉ rơi vào $N_{\mathrm{CP}}$ mẫu đầu và bị loại bỏ hoàn toàn khi máy thu cắt bỏ CP.
+    \item Trên cửa sổ $N$ mẫu hữu ích còn lại $y[n] = y_{\mathrm{cp}}[n + N_{\mathrm{CP}}]$ ($n = 0, \dots, N-1$), với mọi $d_\ell \le N_{\mathrm{CP}}$, chỉ số $x_{\mathrm{cp}}[n + N_{\mathrm{CP}} - d_\ell]$ trùng khít với phép dịch vòng modulo $N$: $x[(n - d_\ell) \bmod N]$. Tích chập tuyến tính của kênh vật lý được biến thành \textbf{tích chập vòng} độ dài $N$:
+    \begin{equation}
+        y[n] = \sum_{\ell=1}^{L} h[\ell]\,x\big[(n - d_\ell) \bmod N\big] + w[n], \qquad n = 0, 1, \dots, N-1.
+        \label{eq:circ_conv}
+    \end{equation}
+\end{itemize}
+
+Thay~\eqref{eq:unitary_ifft} vào~\eqref{eq:circ_conv} và lấy biến đổi FFT đơn vị~\eqref{eq:unitary_fft}, ta thu được mô hình phẳng theo từng sóng mang con trong miền tần số:
+\begin{equation}
+    Y[k] = H[k]\,X[k] + N[k], \qquad k = 0, 1, \dots, N-1,
+    \label{eq:ofdm_freq_siso}
+\end{equation}
+trong đó đáp ứng tần số của kênh tại sóng mang con thứ $k$ được tính bằng \textbf{biến đổi DFT thông thường (không chia $\sqrt{N}$)} của đáp ứng xung kênh:
+\begin{equation}
+    H[k] = \sum_{\ell=1}^{L} h[\ell]\,e^{-j\frac{2\pi k d_\ell}{N}}.
+    \label{eq:channel_dft}
+\end{equation}
+\textit{Nhận xét quan trọng:} Dù tín hiệu $X[k]$ và $Y[k]$ sử dụng cặp IFFT/FFT đơn vị có hệ số $1/\sqrt{N}$, hệ số $H[k]$ trong~\eqref{eq:channel_dft} \textbf{không chứa} $1/\sqrt{N}$ vì hai thừa số $1/\sqrt{N}$ của IFFT phát và FFT thu đã kết hợp vừa đủ tạo thành $\frac{1}{N}\sum_{n=0}^{N-1} e^{j2\pi(k'-k)n/N} = \delta[k'-k]$.
+
+Cuối cùng, do $N_{\mathrm{CP}}$ mẫu CP không mang bit thông tin mới, nếu tính cả năng lượng phát tiêu hao cho CP thì mức $E_b/N_0$ tổng phát lớn hơn mức $E_{b,\text{hữu ích}}/N_0$ một lượng không đổi:
+\begin{equation}
+    \Delta_{\mathrm{CP}} = 10\log_{10}\!\left(1 + \frac{N_{\mathrm{CP}}}{N_{\mathrm{FFT}}}\right)\ \text{[dB]}.
+    \label{eq:cp_overhead}
+\end{equation}
+Với cấu hình $N_{\mathrm{FFT}} = 64$ và $N_{\mathrm{CP}} = 16$ của đề tài, chi phí năng lượng CP là $10\log_{10}(1 + 16/64) \approx 0{,}97\text{ dB}$.
+
+% ------------------------------------------------------------------------------
+% 1.2 NHIỄU TRẮNG AWGN & QUY ƯỚC NĂNG LƯỢNG
+% ------------------------------------------------------------------------------
+\subsection{Nhiễu trắng Gauss cộng (AWGN) và quy ước năng lượng}
+
+\subsubsection{Định nghĩa và đặc điểm vật lý}
+Nhiễu trắng Gauss cộng (\textit{Additive White Gaussian Noise} -- AWGN) là mô hình toán học chuẩn biểu diễn tạp âm nhiệt sinh ra bởi chuyển động hỗn loạn của các hạt mang điện trong linh kiện điện tử tại đầu thu \cite{thanh_lecture, proakis2008}. Ba thuộc tính cấu thành tên gọi AWGN gồm:
+\begin{itemize}[leftmargin=0.8cm, itemsep=2pt]
+    \item \textbf{Cộng (Additive):} Tạp âm cộng tuyến tính trực tiếp vào tín hiệu sau kênh truyền và thống kê độc lập với tín hiệu phát.
+    \item \textbf{Trắng (White):} Mật độ phổ công suất hai phía của nhiễu bằng hằng số $N_0/2$ trên toàn dải tần khảo sát; khi lấy mẫu ở băng gốc rời rạc, các mẫu nhiễu tại các thời điểm khác nhau là không tương quan.
+    \item \textbf{Gauss (Gaussian):} Biên độ tức thời trên mỗi thành phần thực và ảo tuân theo phân bố chuẩn (Gauss) có kỳ vọng bằng $0$.
+\end{itemize}
+
+\subsubsection{Mô hình thống kê Gauss phức đối xứng vòng (ZMCSCG)}
+Trong biểu diễn băng gốc tương đương phức (\textit{complex baseband}) của hệ thống MIMO-OFDM, mỗi mẫu nhiễu $w = w_I + j w_Q$ tại đầu vào một anten thu được mô hình hóa là biến ngẫu nhiên Gauss phức đối xứng vòng trung bình không (\textit{Zero-Mean Circularly Symmetric Complex Gaussian} -- ZMCSCG), ký hiệu $w \sim \CN(0, N_0)$ \cite{tse2005}:
+\begin{equation}
+    w_I \sim \Normal\!\left(0, \frac{N_0}{2}\right), \quad w_Q \sim \Normal\!\left(0, \frac{N_0}{2}\right), \quad w_I \perp\!\!\!\perp w_Q, \quad \E\big[|w|^2\big] = \E[w_I^2] + \E[w_Q^2] = N_0.
+    \label{eq:zmcsg_var}
+\end{equation}
+Tính đối xứng vòng đảm bảo rằng phép quay pha bất kỳ $e^{j\theta} w$ cũng như phép lấy liên hợp phức $w^*$ (được dùng trong bước giải mã Alamouti) đều giữ nguyên phân bố $\CN(0, N_0)$. Trong mô phỏng số, một mẫu nhiễu $w \sim \CN(0, N_0)$ được sinh từ hai biến chuẩn tắc độc lập $u, v \sim \Normal(0, 1)$ bởi công thức:
+\begin{equation}
+    w = \sqrt{\frac{N_0}{2}}\,(u + jv).
+    \label{eq:awgn_gen}
+\end{equation}
+
+\subsubsection{Hàm mật độ xác suất và hàm đuôi Gauss $Q(x)$}
+Hàm mật độ xác suất (PDF) của một thành phần nhiễu thực $w_I \sim \Normal(0, \sigma^2)$ (với $\sigma^2 = N_0/2$) và của vector nhiễu phức $n$ chiều $\mathbf{w} \sim \CN(\mathbf{0}, N_0 \mathbf{I}_n)$ lần lượt là:
+\begin{equation}
+    f_{w_I}(x) = \frac{1}{\sqrt{2\pi\sigma^2}}\exp\!\left(-\frac{x^2}{2\sigma^2}\right), \qquad
+    f_{\mathbf{w}}(\mathbf{z}) = \frac{1}{(\pi N_0)^n}\exp\!\left(-\frac{\|\mathbf{z}\|^2}{N_0}\right).
+    \label{eq:gauss_pdf}
+\end{equation}
+Xác suất để một biến Gauss chuẩn vượt quá ngưỡng quyết định được biểu diễn qua hàm đuôi Gauss chuẩn $Q(x)$ và hàm sai số bù $\operatorname{erfc}(x)$ \cite{thanh_lecture, proakis2008}:
+\begin{equation}
+    Q(x) = \frac{1}{\sqrt{2\pi}} \int_{x}^{+\infty} e^{-t^2/2}\,\mathrm{d}t = \frac{1}{2}\operatorname{erfc}\!\left(\frac{x}{\sqrt{2}}\right), \qquad \operatorname{erfc}(z) = \frac{2}{\sqrt{\pi}}\int_{z}^{+\infty} e^{-u^2}\,\mathrm{d}u.
+    \label{eq:q_erfc}
+\end{equation}
+
+\subsubsection{Quy ước năng lượng và quy đổi $E_b/N_0$ sang phương sai nhiễu $N_0$}
+Để so sánh công bằng giữa hệ thống $2\times 2$ MIMO-OFDM mã hóa SFBC và mốc tham chiếu $1\times 1$ SISO-OFDM, tổng năng lượng phát trung bình trên toàn bộ các anten phát cho mỗi sóng mang con hữu ích được chuẩn hóa cố định bằng $E_s = 1$. Với điều chế $M$-QAM mang $k_{\mathrm{bit}} = \log_2 M$ bit thông tin trên mỗi ký hiệu (đối với 16-QAM, $M=16 \Rightarrow k_{\mathrm{bit}}=4$) và tốc độ mã SFBC bằng $1$ ký hiệu thông tin/sóng mang:
+\begin{equation}
+    E_{b,\text{hữu ích}} = \frac{E_s}{\log_2 M} = \frac{E_s}{4} = \frac{1}{4}.
+    \label{eq:eb_useful}
+\end{equation}
+Đặt $\gamma_b = 10^{(E_b/N_0)_{\mathrm{dB}}/10}$ là tỷ số năng lượng bit hữu ích trên mật độ phổ nhiễu ở thang tuyến tính. Khi đó tỷ số tín hiệu trên nhiễu mỗi sóng mang $\mathrm{SNR} = E_s/N_0$ và phương sai nhiễu phức $N_0$ được xác định duy nhất bởi:
+\begin{equation}
+    \left(\frac{E_s}{N_0}\right)_{\mathrm{dB}} = \left(\frac{E_{b,\text{hữu ích}}}{N_0}\right)_{\mathrm{dB}} + 10\log_{10}(4) \approx \left(\frac{E_{b,\text{hữu ích}}}{N_0}\right)_{\mathrm{dB}} + 6{,}02\text{ dB}, \qquad
+    N_0 = \frac{E_s}{4\gamma_b} = \frac{1}{4\gamma_b}.
+    \label{eq:ebn0_to_n0}
+\end{equation}
+Phương sai $N_0$ trong~\eqref{eq:ebn0_to_n0} được tính từ công suất phát danh định $E_s = 1$ và giữ cố định cho mọi hiện thực kênh fading tại cùng một điểm khảo sát $E_b/N_0$.
+
+% ------------------------------------------------------------------------------
+% 1.3 ĐIỀU CHẾ 16-QAM VUÔNG GÁN MÃ GRAY
+% ------------------------------------------------------------------------------
+\subsection{Điều chế 16-QAM vuông gán mã Gray}
+
+\subsubsection{Nguyên lý điều chế biên độ trực giao (QAM)}
+Điều chế biên độ trực giao (\textit{Quadrature Amplitude Modulation} -- QAM) kết hợp điều chế cả biên độ lẫn pha bằng cách truyền đồng thời hai tín hiệu biên độ nhiều mức độc lập trên hai sóng mang đồng pha (\textit{In-phase} -- $I$) và vuông pha (\textit{Quadrature} -- $Q$) \cite{thanh_lecture}:
+\begin{equation}
+    s_{\mathrm{RF}}(t) = A_m \cos(2\pi f_c t + \theta_m) = I(t)\cos(2\pi f_c t) - Q(t)\sin(2\pi f_c t) = \operatorname{Re}\!\big\{s(t)\,e^{j2\pi f_c t}\big\},
+    \label{eq:qam_passband}
+\end{equation}
+trong đó $s(t) = I(t) + jQ(t)$ là đường bao phức băng gốc. Mỗi cặp giá trị rời rạc $(I_m, Q_m)$ tương ứng với một điểm trên biểu đồ chòm sao (\textit{constellation diagram}) hai chiều.
+
+\subsubsection{Biểu đồ chòm sao 16-QAM vuông chuẩn hóa và quy tắc mã Gray}
+Với điều chế 16-QAM vuông ($M = 16$), mỗi ký hiệu mang $k_{\mathrm{bit}} = 4$ bit nhị phân $[b_0, b_1, b_2, b_3]$, được tách thành hai cặp 2 bit điều chế độc lập trên hai nhánh: hai bit đầu $(b_0, b_1)$ ánh xạ vào trục thực $I$, hai bit sau $(b_2, b_3)$ ánh xạ vào trục ảo $Q$ \cite{thanh_lecture}. Trước chuẩn hóa, mỗi trục là một bộ điều chế 4-PAM nhận các mức đối xứng $\{-3, -1, +1, +3\}$ (khoảng cách giữa hai mức kề nhau là $2$). Năng lượng trung bình chưa chuẩn hóa của chòm sao là:
+\begin{equation}
+    E_{\text{thô}} = \E[I_{\text{thô}}^2] + \E[Q_{\text{thô}}^2] = 2 \times \frac{(-3)^2 + (-1)^2 + (+1)^2 + (+3)^2}{4} = 2 \times 5 = 10.
+    \label{eq:qam16_raw_energy}
+\end{equation}
+Để năng lượng ký hiệu trung bình đạt $E_s = \E[|s|^2] = 1$, tọa độ cả hai trục được nhân với hệ số chuẩn hóa $1/\sqrt{10}$:
+\begin{equation}
+    s = \frac{I_{\text{thô}} + j Q_{\text{thô}}}{\sqrt{10}}, \qquad I_{\text{thô}}, Q_{\text{thô}} \in \{-3, -1, +1, +3\}, \qquad d_{\min} = \frac{2}{\sqrt{10}}.
+    \label{eq:qam16_norm}
+\end{equation}
+
+Để giảm thiểu số bit bị sai khi nhiễu làm dịch chuyển ký hiệu thu sang ô quyết định lân cận, hai bit trên mỗi trục được gán theo \textbf{mã Gray}: \texttt{00} $\to -3/\sqrt{10}$, \texttt{01} $\to -1/\sqrt{10}$, \texttt{11} $\to +1/\sqrt{10}$ và \texttt{10} $\to +3/\sqrt{10}$. Toàn bộ 16 điểm chòm sao và nhãn mã Gray 4 bit $(b_0 b_1 b_2 b_3)$ được biểu diễn trên Hình~\ref{fig:constellation_16qam}, trong đó hai điểm lân cận bất kỳ theo phương ngang hoặc phương dọc chỉ khác nhau đúng \textbf{1 bit} (khoảng cách Hamming bằng $1$).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=1.08, >=Stealth]
+    % Grid & decision boundaries at -2, 0, +2 (scaled by 0.85 cm per unit)
+    \def\u{0.82}
+    % Decision thresholds dashed lines at +-2
+    \draw[dashed, red!60!black, line width=0.6pt] (-2*\u, -3.8*\u) -- (-2*\u, 3.8*\u);
+    \draw[dashed, red!60!black, line width=0.6pt] ( 2*\u, -3.8*\u) -- ( 2*\u, 3.8*\u);
+    \draw[dashed, red!60!black, line width=0.6pt] (-3.8*\u, -2*\u) -- ( 3.8*\u, -2*\u);
+    \draw[dashed, red!60!black, line width=0.6pt] (-3.8*\u,  2*\u) -- ( 3.8*\u,  2*\u);
+
+    % Axes
+    \draw[->, thick] (-4.1*\u, 0) -- (4.3*\u, 0) node[right, font=\small] {$I \cdot \sqrt{10}$};
+    \draw[->, thick] (0, -4.1*\u) -- (0, 4.3*\u) node[above, font=\small] {$Q \cdot \sqrt{10}$};
+
+    % Tick labels
+    \foreach \v/\lbl in {-3/-3, -1/-1, 1/+1, 3/+3} {
+        \draw (\v*\u, -0.08) -- (\v*\u, 0.08);
+        \node[below, font=\scriptsize, fill=white, inner sep=1pt] at (\v*\u, -3.85*\u) {$\lbl$};
+        \draw (-0.08, \v*\u) -- (0.08, \v*\u);
+        \node[left, font=\scriptsize, fill=white, inner sep=1pt] at (-3.85*\u, \v*\u) {$\lbl$};
+    }
+
+    % 16 constellation points with 4-bit Gray labels (b0b1 for I, b2b3 for Q)
+    \foreach \x/\ibits in {-3/00, -1/01, 1/11, 3/10} {
+        \foreach \y/\qbits in {-3/00, -1/01, 1/11, 3/10} {
+            \filldraw[blue!75!black] (\x*\u, \y*\u) circle (2.3pt);
+            \node[above, yshift=2pt, font=\scriptsize\ttfamily, fill=white, inner sep=0.8pt]
+                at (\x*\u, \y*\u) {\ibits\qbits};
+        }
+    }
+
+    % Legend note for decision thresholds
+    \node[font=\scriptsize, red!65!black, align=left] at (0, -4.55*\u)
+        {Các đường nét đứt đỏ và hai trục tọa độ là ranh giới quyết định cứng tại $\{-2,\,0,\,+2\}/\sqrt{10}$};
+\end{tikzpicture}
+\caption{Biểu đồ chòm sao 16-QAM vuông chuẩn hóa ($E_s=1$) với quy tắc gán mã Gray $(b_0 b_1 b_2 b_3)$.}
+\label{fig:constellation_16qam}
+\end{figure}
+
+\subsubsection{Giải điều chế quyết định cứng (Hard-Decision Demapping)}
+Cho ký hiệu phức sau cân bằng kênh $z = z_I + j z_Q$ (đã được khử hệ số khuếch đại về lưới chòm sao chuẩn $E_s = 1$). Vì bốn vùng quyết định vuông góc nhau, tiêu chuẩn khoảng cách Euclid cực tiểu (Maximum Likelihood trên nhiễu Gauss đối xứng tròn) tách thành hai bài toán so sánh ngưỡng độc lập trên từng trục sau khi nhân với $\sqrt{10}$: đặt $\tilde{I} = \sqrt{10}\,\operatorname{Re}\{z\}$ và $\tilde{Q} = \sqrt{10}\,\operatorname{Im}\{z\}$, các ngưỡng quyết định nằm tại $\{-2, 0, +2\}$ \cite{thanh_lecture}. Nhờ tính đối xứng của mã Gray đã chọn, bốn bit đầu ra được khôi phục trực tiếp không cần duyệt tìm kiếm 16 điểm:
+\begin{align}
+    \hat{b}_0 &= \mathbb{I}(\tilde{I} \ge 0), & \hat{b}_1 &= \mathbb{I}\big(|\tilde{I}| < 2\big), \label{eq:demap_I}\\
+    \hat{b}_2 &= \mathbb{I}(\tilde{Q} \ge 0), & \hat{b}_3 &= \mathbb{I}\big(|\tilde{Q}| < 2\big), \label{eq:demap_Q}
+\end{align}
+trong đó hàm chỉ thị $\mathbb{I}(\cdot)$ nhận giá trị $1$ nếu điều kiện đúng và $0$ nếu điều kiện sai. Cụ thể, $\hat{b}_0, \hat{b}_2$ đóng vai trò \textbf{bit dấu} (phân biệt nửa trục âm/dương quanh ngưỡng $0$), còn $\hat{b}_1, \hat{b}_3$ đóng vai trò \textbf{bit biên độ} (phân biệt mức trong $\pm 1$ với mức ngoài $\pm 3$ qua ngưỡng $|\cdot| = 2$).
+
+% ------------------------------------------------------------------------------
+% 1.4 KÊNH TRUYỀN RAYLEIGH ĐA ĐƯỜNG
+% ------------------------------------------------------------------------------
+\subsection{Kênh truyền fading đa đường theo phân bố Rayleigh}
+
+\subsubsection{Cơ chế lan truyền đa đường và hiện tượng chọn lọc tần số}
+Trong môi trường thông tin vô tuyến có nhiều vật cản (tòa nhà, cây cối, địa hình), sóng điện từ từ anten phát đến anten thu theo nhiều đường phản xạ, khúc xạ và tán xạ có độ dài quãng đường khác nhau \cite{thanh_lecture, goldsmith2005}. Sự chênh lệch thời gian truyền dẫn giữa các tia tạo nên \textbf{độ trải trễ} (\textit{delay spread}) gây ISI trong miền thời gian, đồng thời làm các thành phần tần số khác nhau cộng pha hoặc ngược pha khác nhau, tạo nên hiện tượng \textbf{fading chọn lọc tần số} (\textit{frequency-selective fading}). Băng thông kết hợp $B_c$ của kênh tỷ lệ nghịch với độ trải trễ hiệu dụng $\sigma_\tau$: độ trải trễ càng lớn thì $B_c$ càng hẹp và đáp ứng tần số $H[k]$ biến thiên càng mạnh giữa các sóng mang con liền kề.
+
+\subsubsection{Phân bố thống kê Rayleigh}
+Khi không tồn tại tia truyền thẳng nhìn thấy trực tiếp (\textit{Non-Line-of-Sight} -- NLOS) và số lượng tia tán xạ đủ lớn, theo định lý giới hạn trung tâm, hệ số kênh phức băng gốc $h = h_I + j h_Q$ tuân theo phân bố Gauss phức trung bình không $h \sim \CN(0, 2\sigma^2)$ (với $h_I, h_Q \sim \Normal(0, \sigma^2)$ độc lập và công suất trung bình $\Omega = \E[|h|^2] = 2\sigma^2$). Khi đó:
+\begin{itemize}[leftmargin=0.8cm, itemsep=2pt]
+    \item Pha $\phi = \angle h$ phân bố đều trên $[0, 2\pi)$.
+    \item Biên độ $r = |h| = \sqrt{h_I^2 + h_Q^2}$ tuân theo \textbf{phân bố Rayleigh} với hàm mật độ xác suất (PDF) và hàm phân phối tích lũy (CDF) \cite{proakis2008, simon2005}:
+    \begin{equation}
+        f_R(r) = \frac{r}{\sigma^2}\exp\!\left(-\frac{r^2}{2\sigma^2}\right) = \frac{2r}{\Omega}\exp\!\left(-\frac{r^2}{\Omega}\right), \quad
+        F_R(r) = 1 - \exp\!\left(-\frac{r^2}{\Omega}\right), \quad r \ge 0.
+        \label{eq:rayleigh_pdf_cdf}
+    \end{equation}
+    \item Kỳ vọng và phương sai của biên độ Rayleigh là $\E[R] = \sigma\sqrt{\pi/2}$ và $\operatorname{Var}[R] = \frac{4-\pi}{2}\sigma^2$.
+    \item Độ lợi công suất tức thời $\gamma = |h|^2$ tuân theo \textbf{phân bố mũ} (\textit{Exponential distribution}) $f_\Gamma(\gamma) = \frac{1}{\Omega}e^{-\gamma/\Omega}$ ($\gamma \ge 0$). Khác với kênh AWGN có biên độ cố định, xác suất kênh Rayleigh rơi vào vùng suy hao sâu ($\gamma \ll \Omega$) giảm rất chậm (tuyến tính theo $\gamma$ khi $\gamma \to 0$), là nguyên nhân chính khiến đường cong BER của hệ thống đơn anten chỉ giảm theo hàm ngược tuyến tính $\mathcal{O}(\gamma_b^{-1})$ thay vì hàm mũ như trên AWGN.
+\end{itemize}
+
+\subsubsection{Mô hình đường trễ có trọng số (TDL), Block Fading và tương quan tần số}
+Trong mô phỏng băng gốc rời rạc, mỗi liên kết kênh đa đường từ anten phát $j \in \{1, \dots, N_t\}$ tới anten thu $i \in \{1, \dots, N_r\}$ được biểu diễn bằng mô hình đường trễ có trọng số (\textit{Tapped Delay Line} -- TDL) gồm $L$ tap tại các độ trễ nguyên $0 \le d_1 < d_2 < \dots < d_L < N_{\mathrm{FFT}}$ với cấu hình công suất trễ (\textit{Power Delay Profile} -- PDP) $\{P_\ell\}_{\ell=1}^{L}$ được chuẩn hóa tổng công suất bằng đơn vị:
+\begin{equation}
+    h_{ij}[\ell] \sim \CN(0, P_\ell), \qquad \sum_{\ell=1}^{L} P_\ell = 1.
+    \label{eq:tdl_pdp}
+\end{equation}
+Các hệ số tap $h_{ij}[\ell]$ được giả thiết độc lập thống kê giữa các đường trễ $\ell$, độc lập giữa các cặp anten $(i, j)$ (khoảng cách giữa các anten đủ lớn để không tương quan không gian), giữ không đổi trong suốt một khối OFDM bao gồm cả CP (\textbf{giả thiết Block Fading / Quasi-static}) và thay đổi độc lập sang khối OFDM kế tiếp.
+
+Từ~\eqref{eq:channel_dft} và~\eqref{eq:tdl_pdp}, đáp ứng tần số $H_{ij}[k] = \sum_{\ell=1}^{L} h_{ij}[\ell] e^{-j2\pi k d_\ell / N_{\mathrm{FFT}}}$ là tổ hợp tuyến tính của các biến Gauss phức độc lập nên cũng tuân theo phân bố $H_{ij}[k] \sim \CN(0, 1)$ tại mọi sóng mang con $k$ ($\E[|H_{ij}[k]|^2] = \sum_\ell P_\ell = 1$). Tuy nhiên, các đáp ứng tần số trên cùng một khối OFDM \textbf{có tương quan theo tần số}; hệ số tương quan phức giữa hai sóng mang cách nhau $\Delta k$ bin FFT là:
+\begin{equation}
+    R_H(\Delta k) = \E\big[H_{ij}[k+\Delta k]\,H_{ij}^*[k]\big] = \sum_{\ell=1}^{L} P_\ell\,e^{-j\frac{2\pi \Delta k d_\ell}{N_{\mathrm{FFT}}}}.
+    \label{eq:freq_corr}
+\end{equation}
+
+Bảng~\ref{tab:channel_profiles_theory} tổng hợp ba kịch bản kênh truyền sử dụng trong đề tài với $N_{\mathrm{FFT}} = 64$. Độ lớn tương quan giữa hai sóng mang liền kề $|R_H(1)|$ phản ánh trực tiếp mức độ bằng phẳng cục bộ trên một cặp mã hóa SFBC: từ hoàn toàn phẳng ($|R_H(1)| = 1$) đến chọn lọc nhẹ ($0{,}994$) và chọn lọc tần số mạnh ($0{,}855$).
+
+\begin{table}[H]
+\centering
+\caption{Đặc trưng lý thuyết của ba cấu hình kênh đa đường Rayleigh ($N_{\mathrm{FFT}} = 64$, $N_{\mathrm{CP}} = 16$).}
+\label{tab:channel_profiles_theory}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{|l|c|c|c|c|p{4.8cm}|}
+\hline
+\textbf{Profile} & \textbf{Độ trễ $d_\ell$} & \textbf{Công suất $P_\ell$} & $d_{\max}$ & $|R_H(1)|$ & \textbf{Đặc tính vật lý} \\ \hline
+\texttt{flat} & $[0]$ & $[1]$ & $0$ & $1{,}000$ & Fading Rayleigh phẳng: $H[2p] = H[2p+1]$, đối chứng phân tập bậc 4. \\ \hline
+\texttt{main} & $[0, 1, 2, 3]$ & $[1/4, 1/4, 1/4, 1/4]$ & $3$ & $0{,}994$ & Đa đường chính: trải trễ ngắn, hai sóng mang kề tương quan rất cao. \\ \hline
+\texttt{long} & $[0, 5, 10, 15]$ & $[1/4, 1/4, 1/4, 1/4]$ & $15$ & $0{,}855$ & Chọn lọc tần số mạnh ($d_{\max} < N_{\mathrm{CP}}$): $H[2p]$ và $H[2p+1]$ lệch nhau rõ rệt. \\ \hline
+\end{tabular}
+\end{table}
+
+% ------------------------------------------------------------------------------
+% 1.5 MIMO 2x2 VÀ MÃ HÓA SFBC KIỂU ALAMOUTI
+% ------------------------------------------------------------------------------
+\subsection{Hệ thống 2$\times$2 MIMO và mã hóa không gian--tần số SFBC kiểu Alamouti}
+
+\subsubsection{Nguyên lý phân tập không gian trong hệ thống MIMO}
+Hệ thống MIMO (\textit{Multiple-Input Multiple-Output}) sử dụng $N_t$ anten phát và $N_r$ anten thu tạo ra $N_t \times N_r$ đường truyền không gian giữa máy phát và máy thu \cite{goldsmith2005, tse2005}. Thay vì dùng đa anten để ghép kênh không gian tăng tốc độ dữ liệu, kỹ thuật \textbf{mã hóa phân tập không gian} hướng tới tăng độ tin cậy trên kênh fading dựa trên hai cơ chế:
+\begin{enumerate}[label=\arabic*., leftmargin=0.8cm, itemsep=2pt]
+    \item \textbf{Độ lợi phân tập (Diversity Gain):} Cùng một ký hiệu thông tin được truyền qua $d = N_t N_r$ nhánh fading Rayleigh độc lập. Xác suất để tất cả $d$ nhánh đồng thời rơi vào hố suy hao sâu giảm xuống theo lũy thừa bậc $d$ (với $2\times 2$ MIMO, bậc phân tập tối đa là $d = 2 \times 2 = 4$).
+    \item \textbf{Độ lợi mảng thu (Receive Array Gain):} Việc trang bị $N_r = 2$ anten thu giúp thu gom năng lượng tín hiệu trên hai khẩu độ anten độc lập, cải thiện tỷ số SNR trung bình thêm $10\log_{10}(N_r) \approx 3{,}01\text{ dB}$ ngay cả khi tổng công suất phát giữ nguyên.
+\end{enumerate}
+
+\subsubsection{Mã hóa SFBC kiểu Alamouti trên cặp sóng mang liền kề}
+Năm 1998, S. M. Alamouti đề xuất sơ đồ phân tập phát trực giao nổi tiếng cho $N_t = 2$ anten phát đạt tốc độ mã đầy đủ (1 ký hiệu/khe) và bậc phân tập tối đa mà không cần biết CSI tại phía phát \cite{alamouti1998}. Trong sơ đồ gốc STBC (\textit{Space-Time Block Coding}), mã Alamouti trải trên hai khe thời gian liên tiếp, đòi hỏi kênh truyền không đổi qua hai khối OFDM liên tiếp.
+
+Khi ghép với OFDM, ta thay trục thời gian bằng trục tần số để tạo thành \textbf{mã hóa khối không gian--tần số} (\textit{Space-Frequency Block Coding} -- SFBC) \cite{leruyet2004}: toàn bộ từ mã Alamouti nằm gọn trong \textbf{cùng một khối OFDM} trên từng cặp sóng mang con liền kề $(a, b) = (2p, 2p+1)$ với $p = 0, 1, \dots, N_{\mathrm{FFT}}/2 - 1$ (tức 32 cặp cho $N_{\mathrm{FFT}} = 64$), nhờ đó không phát sinh thêm độ trễ giải mã qua nhiều khối và bền vững hơn khi kênh biến thiên theo thời gian (Hình~\ref{fig:mimo_sfbc_block}).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=0.55cm and 0.65cm,
+    blk/.style={draw, thick, rounded corners=2pt, minimum height=0.88cm, minimum width=1.65cm, align=center, font=\scriptsize, fill=blue!6},
+    rxblk/.style={draw, thick, rounded corners=2pt, minimum height=0.88cm, minimum width=1.75cm, align=center, font=\scriptsize, fill=teal!8},
+    arr/.style={->, >=Stealth, thick}
+]
+    % TX common
+    \node[blk] (qam) {Sinh bit \&\\16-QAM Gray};
+    \node[blk, right=0.55cm of qam, minimum height=1.8cm] (sfbc) {Mã hóa\\SFBC\\Alamouti\\($\times 1/\sqrt{2}$)};
+
+    % TX branches
+    \node[blk, above right=-0.25cm and 0.65cm of sfbc] (ifft1) {IFFT + CP\\(Anten phát 1)};
+    \node[blk, below right=-0.25cm and 0.65cm of sfbc] (ifft2) {IFFT + CP\\(Anten phát 2)};
+
+    % RX branches
+    \node[rxblk, right=2.1cm of ifft1] (fft1) {Bỏ CP + FFT\\(Anten thu 1)};
+    \node[rxblk, right=2.1cm of ifft2] (fft2) {Bỏ CP + FFT\\(Anten thu 2)};
+
+    % RX common
+    \node[rxblk, right=0.65cm of sfbc, xshift=4.65cm, minimum height=1.8cm, minimum width=1.95cm] (mmse) {Ghép cặp $\mathbf{y},\mathbf{G}$\\Giải mã MMSE\\\& Chia gain $g_i$};
+    \node[rxblk, right=0.55cm of mmse] (demod) {Quyết định\\16-QAM \&\\BER / SER};
+
+    % Connections TX
+    \draw[arr] (qam) -- node[above, font=\scriptsize] {$\mathbf{s}$} (sfbc);
+    \draw[arr] (sfbc.east |- ifft1.west) -- node[above, font=\scriptsize] {$X_1[k]$} (ifft1.west);
+    \draw[arr] (sfbc.east |- ifft2.west) -- node[below, font=\scriptsize] {$X_2[k]$} (ifft2.west);
+
+    % 4 Rayleigh links + AWGN
+    \draw[arr, orange!85!black] (ifft1.east) -- node[above, font=\scriptsize, text=black] {$h_{11}[\ell]$} (fft1.west);
+    \draw[arr, orange!85!black] (ifft2.east) -- node[below, font=\scriptsize, text=black] {$h_{22}[\ell]$} (fft2.west);
+    \draw[arr, dashed, orange!85!black] (ifft1.east) -- node[pos=0.28, above, sloped, font=\tiny, text=black] {$h_{21}[\ell]$} (fft2.west);
+    \draw[arr, dashed, orange!85!black] (ifft2.east) -- node[pos=0.28, below, sloped, font=\tiny, text=black] {$h_{12}[\ell]$} (fft1.west);
+
+    % Connections RX
+    \draw[arr] (fft1.east) -- node[above, font=\scriptsize] {$Y_1[k]$} (mmse.west |- fft1.east);
+    \draw[arr] (fft2.east) -- node[below, font=\scriptsize] {$Y_2[k]$} (mmse.west |- fft2.east);
+    \draw[arr] (mmse) -- node[above, font=\scriptsize] {$z_1, z_2$} (demod);
+\end{tikzpicture}
+\caption{Sơ đồ khối tổng thể hệ thống $2\times 2$ MIMO-OFDM sử dụng mã hóa SFBC và cân bằng MMSE.}
+\label{fig:mimo_sfbc_block}
+\end{figure}
+
+Xét hai ký hiệu thông tin 16-QAM liên tiếp $s_1, s_2$ (với $\E[|s_1|^2] = \E[|s_2|^2] = E_s = 1$) được đặt lên cặp sóng mang $(a, b) = (2p, 2p+1)$. Quy ước hàng là chỉ số anten phát $j \in \{1, 2\}$ và cột là chỉ số sóng mang $\{a, b\}$, ma trận mã hóa SFBC có dạng \cite{alamouti1998, leruyet2004}:
+\begin{equation}
+    \mathbf{X}_{\mathrm{SFBC}} =
+    \begin{bmatrix}
+        X_1[a] & X_1[b] \\
+        X_2[a] & X_2[b]
+    \end{bmatrix}
+    = \frac{1}{\sqrt{2}}
+    \begin{bmatrix}
+        s_1 & -s_2^* \\
+        s_2 & \phantom{-}s_1^*
+    \end{bmatrix}.
+    \label{eq:sfbc_matrix}
+\end{equation}
+Hệ số chuẩn hóa $1/\sqrt{2}$ đảm bảo tổng năng lượng phát trung bình của cả hai anten trên mỗi sóng mang bằng $\E\big[|X_1[a]|^2 + |X_2[a]|^2\big] = \frac{1}{2}(E_s + E_s) = E_s = 1$, hoàn toàn bằng năng lượng phát của hệ thống SISO. Đồng thời, hai ký hiệu thông tin $(s_1, s_2)$ được truyền trên đúng hai sóng mang con $(a, b)$, nên tốc độ không gian đạt $R_{\mathrm{SFBC}} = 2/2 = 1$ ký hiệu thông tin/sóng mang (256 bit/khối OFDM).
+
+\subsubsection{Xây dựng ma trận kênh tương đương $\mathbf{G}$ của một cặp sóng mang}
+Khi điều kiện tiền tố vòng $N_{\mathrm{CP}} \ge d_{\max}$ được thỏa mãn và đồng bộ lý tưởng, tín hiệu sau FFT tại anten thu $i \in \{1, 2\}$ trên sóng mang $k$ là tổng chập của hai nhánh phát:
+\begin{equation}
+    Y_i[k] = \sum_{j=1}^{2} H_{ij}[k]\,X_j[k] + N_i[k], \qquad N_i[k] \sim \CN(0, N_0).
+    \label{eq:mimo_ofdm_freq}
+\end{equation}
+Áp dụng~\eqref{eq:sfbc_matrix} vào~\eqref{eq:mimo_ofdm_freq} tại hai sóng mang $a = 2p$ và $b = 2p+1$:
+\begin{align}
+    Y_i[a] &= \frac{1}{\sqrt{2}} H_{i1}[a]\,s_1 + \frac{1}{\sqrt{2}} H_{i2}[a]\,s_2 + N_i[a], \label{eq:rx_pair_a}\\
+    Y_i[b] &= -\frac{1}{\sqrt{2}} H_{i1}[b]\,s_2^* + \frac{1}{\sqrt{2}} H_{i2}[b]\,s_1^* + N_i[b]. \label{eq:rx_pair_b}
+\end{align}
+Để đưa phương trình thứ hai về dạng tuyến tính theo vector ẩn $\mathbf{s} = [s_1, s_2]^\tran$ (loại bỏ phép liên hợp trên $s_1^*, s_2^*$), ta lấy liên hợp phức hai vế của~\eqref{eq:rx_pair_b}:
+\begin{equation}
+    Y_i^*[b] = \frac{1}{\sqrt{2}} H_{i2}^*[b]\,s_1 - \frac{1}{\sqrt{2}} H_{i1}^*[b]\,s_2 + N_i^*[b].
+    \label{eq:rx_pair_b_conj}
+\end{equation}
+Xếp 4 quan sát từ hai anten thu thành vector cột $\mathbf{y} = \big[Y_1[a],\, Y_2[a],\, Y_1^*[b],\, Y_2^*[b]\big]^\tran \in \mathbb{C}^{4\times 1}$, ta thu được mô hình tuyến tính tương đương chính xác cho từng cặp sóng mang \cite{leruyet2004}:
+\begin{equation}
+    \underbrace{\begin{bmatrix}
+        Y_1[a] \\
+        Y_2[a] \\
+        Y_1^*[b] \\
+        Y_2^*[b]
+    \end{bmatrix}}_{\mathbf{y}}
+    =
+    \underbrace{\frac{1}{\sqrt{2}}
+    \begin{bmatrix}
+        H_{11}[a] & \phantom{-}H_{12}[a] \\
+        H_{21}[a] & \phantom{-}H_{22}[a] \\
+        H_{12}^*[b] & -H_{11}^*[b] \\
+        H_{22}^*[b] & -H_{21}^*[b]
+    \end{bmatrix}}_{\mathbf{G}}
+    \underbrace{\begin{bmatrix}
+        s_1 \\ s_2
+    \end{bmatrix}}_{\mathbf{s}}
+    +
+    \underbrace{\begin{bmatrix}
+        N_1[a] \\
+        N_2[a] \\
+        N_1^*[b] \\
+        N_2^*[b]
+    \end{bmatrix}}_{\mathbf{n}},
+    \qquad \E\big[\mathbf{n}\mathbf{n}^\herm\big] = N_0\,\mathbf{I}_4.
+    \label{eq:equiv_G_model}
+\end{equation}
+Lưu ý hai hàng cuối của ma trận $\mathbf{G} \in \mathbb{C}^{4\times 2}$ sử dụng đúng đáp ứng kênh tại sóng mang $b$, trong khi hai hàng đầu sử dụng đáp ứng kênh tại sóng mang $a$.
+
+\subsubsection{Tính trực giao trên kênh phẳng và sự mất trực giao trên kênh chọn lọc tần số}
+Xét ma trận Gram $\mathbf{P} = \mathbf{G}^\herm \mathbf{G} = \begin{bmatrix} p_{11} & p_{12} \\ p_{21} & p_{22} \end{bmatrix} \in \mathbb{C}^{2\times 2}$ (Hermitian nửa xác định dương, $p_{21} = p_{12}^*$):
+\begin{align}
+    p_{11} &= \frac{1}{2}\Big(|H_{11}[a]|^2 + |H_{21}[a]|^2 + |H_{12}[b]|^2 + |H_{22}[b]|^2\Big), \label{eq:gram_p11}\\
+    p_{22} &= \frac{1}{2}\Big(|H_{12}[a]|^2 + |H_{22}[a]|^2 + |H_{11}[b]|^2 + |H_{21}[b]|^2\Big), \label{eq:gram_p22}\\
+    p_{12} &= \frac{1}{2}\sum_{i=1}^{2}\Big(H_{i1}^*[a]\,H_{i2}[a] - H_{i2}[b]\,H_{i1}^*[b]\Big). \label{eq:gram_p12}
+\end{align}
+
+\paragraph{Trường hợp kênh phẳng giữa hai sóng mang kề ($H_{ij}[b] = H_{ij}[a] = H_{ij}$):}
+Khi đó từng cặp số hạng trong~\eqref{eq:gram_p12} tự triệt tiêu hoàn toàn ($p_{12} = p_{21} = 0$) và $p_{11} = p_{22} = c$:
+\begin{equation}
+    \mathbf{G}^\herm \mathbf{G} = c\,\mathbf{I}_2, \qquad c = \frac{1}{2}\sum_{i=1}^{2}\sum_{j=1}^{2} |H_{ij}|^2 > 0.
+    \label{eq:alamouti_orth}
+\end{equation}
+Hai cột của $\mathbf{G}$ trực giao tuyệt đối với nhau. Phép nhân kết hợp tuyến tính $\mathbf{G}^\herm \mathbf{y} = c\,\mathbf{s} + \mathbf{G}^\herm \mathbf{n}$ tách rời hoàn toàn $s_1$ và $s_2$ mà không gây bất kỳ giao thoa chéo nào. Tỷ số tín hiệu trên nhiễu tức thời sau kết hợp cho mỗi ký hiệu đạt:
+\begin{equation}
+    \gamma_{\mathrm{SFBC}} = \frac{c\,E_s}{N_0} = \left(\frac{1}{2}\sum_{i=1}^{2}\sum_{j=1}^{2}|H_{ij}|^2\right)\frac{E_s}{N_0} = 2\gamma_b \sum_{i=1}^{2}\sum_{j=1}^{2}|H_{ij}|^2.
+    \label{eq:sfbc_inst_snr}
+\end{equation}
+Vì $\sum_{i,j}|H_{ij}|^2$ là tổng bình phương độ lớn của $4$ biến Gauss phức độc lập (phân bố Chi-bình phương với $2\times 4 = 8$ bậc tự do), hệ thống đạt \textbf{bậc phân tập không gian đầy đủ bằng 4}.
+
+\paragraph{Trường hợp kênh chọn lọc tần số ($H_{ij}[b] \ne H_{ij}[a]$):}
+Trên kênh đa đường có trải trễ lớn (như profile \texttt{long}), sự chênh lệch đáp ứng kênh giữa sóng mang $a$ và sóng mang $b$ làm $p_{12} \ne 0$: hai cột của $\mathbf{G}$ \textbf{mất tính trực giao}, sinh ra nhiễu giao thoa giữa hai ký hiệu $s_1$ và $s_2$ trong cùng một cặp SFBC \cite{leruyet2004}. Đặc biệt, nếu bộ thu cố tình dùng xấp xỉ cổ điển $H_{ij}[b] \approx H_{ij}[a]$ để ghép Alamouti đơn giản (lập ma trận giả định $\widehat{\mathbf{G}}$ chỉ từ $H[a]$), sai lệch mô hình $(\mathbf{G} - \widehat{\mathbf{G}})\mathbf{s}$ tạo ra thành phần nhiễu giao thoa tỷ lệ thuận với công suất tín hiệu $E_s$. Khi tăng $E_b/N_0 \to \infty$, nhiễu AWGN $N_0 \to 0$ nhưng tỷ số tín hiệu trên giao thoa (SIR) bị bão hòa ở một hằng số hữu hạn, dẫn đến hiện tượng \textbf{sàn lỗi (error floor)} không thể vượt qua nếu không sử dụng đúng ma trận $\mathbf{G}$ chứa cả $H[a]$ và $H[b]$.
+
+% ------------------------------------------------------------------------------
+% 1.6 BỘ CÂN BẰNG TUYẾN TÍNH MMSE VÀ ZF
+% ------------------------------------------------------------------------------
+\subsection{Bộ cân bằng tuyến tính MMSE và Zero-Forcing (ZF)}
+
+Từ mô hình tuyến tính $\mathbf{y} = \mathbf{G}\mathbf{s} + \mathbf{n}$ trong~\eqref{eq:equiv_G_model} với $\E[\mathbf{s}\mathbf{s}^\herm] = E_s\mathbf{I}_2$, $\E[\mathbf{n}\mathbf{n}^\herm] = N_0\mathbf{I}_4$ và máy thu biết thông tin trạng thái kênh (CSI), hai bộ thu tuyến tính phổ biến là Zero-Forcing (ZF) và Minimum Mean Square Error (MMSE).
+
+\subsubsection{Bộ thu Zero-Forcing (ZF)}
+Bộ thu ZF tìm nghiệm bình phương tối thiểu không điều chuẩn của bài toán $\min_{\mathbf{s}}\|\mathbf{y} - \mathbf{G}\mathbf{s}\|^2$ thông qua ma trận giả nghịch đảo Moore--Penrose của $\mathbf{G}$ \cite{tse2005}:
+\begin{equation}
+    \mathbf{W}_{\mathrm{ZF}} = \big(\mathbf{G}^\herm \mathbf{G}\big)^{-1}\mathbf{G}^\herm, \qquad
+    \mathbf{z}_{\mathrm{ZF}} = \mathbf{W}_{\mathrm{ZF}}\mathbf{y} = \mathbf{s} + \big(\mathbf{G}^\herm \mathbf{G}\big)^{-1}\mathbf{G}^\herm \mathbf{n}.
+    \label{eq:zf_receiver}
+\end{equation}
+Do $\mathbf{W}_{\mathrm{ZF}}\mathbf{G} = \mathbf{I}_2$, bộ thu ZF triệt tiêu hoàn toàn giao thoa chéo giữa $s_1$ và $s_2$ và cho ước lượng không chệch (hệ số khuếch đại tín hiệu bằng $1$). Tuy nhiên, ma trận hiệp phương sai nhiễu sau cân bằng là $N_0(\mathbf{G}^\herm \mathbf{G})^{-1}$: khi kênh chọn lọc tần số mạnh làm $\det(\mathbf{G}^\herm \mathbf{G}) = p_{11}p_{22} - |p_{12}|^2$ suy giảm nhỏ, phép nghịch đảo sẽ gây \textbf{khuếch đại nhiễu} (\textit{noise enhancement}).
+
+\subsubsection{Bộ thu Minimum Mean Square Error (MMSE)}
+Để khắc phục nhược điểm khuếch đại nhiễu của ZF, bộ thu tuyến tính MMSE tìm ma trận trọng số $\mathbf{W} \in \mathbb{C}^{2\times 4}$ sao cho tổng sai số bình phương trung bình giữa vector ước lượng $\widetilde{\mathbf{s}} = \mathbf{W}\mathbf{y}$ và vector ký hiệu phát $\mathbf{s}$ đạt cực tiểu \cite{proakis2008, tse2005}:
+\begin{equation}
+    \mathbf{W}_{\mathrm{MMSE}} = \arg\min_{\mathbf{W}} \E\!\left[\big\|\mathbf{W}\mathbf{y} - \mathbf{s}\big\|^2\right].
+    \label{eq:mmse_obj}
+\end{equation}
+Theo nguyên lý trực giao Wiener--Hopf $\E\big[(\mathbf{W}\mathbf{y} - \mathbf{s})\mathbf{y}^\herm\big] = \mathbf{0}$, ta có $\mathbf{W}\E[\mathbf{y}\mathbf{y}^\herm] = \E[\mathbf{s}\mathbf{y}^\herm]$. Thay $\E[\mathbf{y}\mathbf{y}^\herm] = E_s\mathbf{G}\mathbf{G}^\herm + N_0\mathbf{I}_4$, $\E[\mathbf{s}\mathbf{y}^\herm] = E_s\mathbf{G}^\herm$ và áp dụng hằng đẳng thức đẩy ma trận $\mathbf{G}^\herm(\mathbf{G}\mathbf{G}^\herm + \alpha\mathbf{I}_4)^{-1} = (\mathbf{G}^\herm\mathbf{G} + \alpha\mathbf{I}_2)^{-1}\mathbf{G}^\herm$ với hệ số điều chuẩn $\alpha = N_0 / E_s$, nghiệm đóng của bộ lọc MMSE thu gọn về nghịch đảo ma trận $2\times 2$:
+\begin{equation}
+    \mathbf{W}_{\mathrm{MMSE}} = \left(\mathbf{G}^\herm \mathbf{G} + \frac{N_0}{E_s}\mathbf{I}_2\right)^{-1}\mathbf{G}^\herm, \qquad
+    \widetilde{\mathbf{s}} = \mathbf{W}_{\mathrm{MMSE}}\mathbf{y}.
+    \label{eq:mmse_receiver}
+\end{equation}
+Thành phần điều chuẩn đường chéo $(N_0/E_s)\mathbf{I}_2$ đảm bảo ma trận $\mathbf{A} = \mathbf{G}^\herm\mathbf{G} + (N_0/E_s)\mathbf{I}_2$ luôn xác định dương ngặt và có số điều kiện tốt ngay cả trong vùng suy hao sâu, tạo sự dung hòa tối ưu giữa triệt giao thoa liên ký hiệu và nén tạp âm cộng.
+
+\subsubsection{Hiện tượng chệch biên độ và cơ chế hiệu chỉnh hệ số khuếch đại $g_i$ cho 16-QAM}
+Một đặc tính quyết định khi áp dụng MMSE cho các chòm sao điều chế nhiều mức biên độ như 16-QAM là ước lượng thô $\widetilde{\mathbf{s}}$ trong~\eqref{eq:mmse_receiver} là một \textbf{ước lượng chệch} (\textit{biased estimator}). Thật vậy, thay $\mathbf{y} = \mathbf{G}\mathbf{s} + \mathbf{n}$ vào~\eqref{eq:mmse_receiver} và đặt $\mathbf{Q} = \mathbf{W}_{\mathrm{MMSE}}\mathbf{G} = (\mathbf{G}^\herm\mathbf{G} + \frac{N_0}{E_s}\mathbf{I}_2)^{-1}\mathbf{G}^\herm\mathbf{G}$, ký hiệu ước lượng thứ $i \in \{1, 2\}$ có dạng:
+\begin{equation}
+    \widetilde{s}_i = g_i\,s_i + \sum_{m \ne i} Q_{im}\,s_m + [\mathbf{W}_{\mathrm{MMSE}}\mathbf{n}]_i, \qquad
+    g_i = Q_{ii} = \big[\mathbf{W}_{\mathrm{MMSE}}\mathbf{G}\big]_{ii}.
+    \label{eq:mmse_bias}
+\end{equation}
+Vì $\mathbf{G}^\herm\mathbf{G}$ và $\mathbf{A} = \mathbf{G}^\herm\mathbf{G} + \frac{N_0}{E_s}\mathbf{I}_2$ là các ma trận Hermitian xác định dương với $N_0/E_s > 0$, hệ số khuếch đại hữu ích $g_i$ luôn là một số thực dương nhỏ hơn đơn vị ($0 < g_i < 1$).
+
+Hệ quả hình học là toàn bộ chòm sao $\widetilde{s}_i$ bị \textbf{co nhỏ về phía gốc tọa độ} theo tỷ lệ $g_i$ (trong khi thành phần ngoài đường chéo $Q_{im}$ với $m \ne i$ biểu diễn giao thoa còn dư giữa hai ký hiệu). Đối với điều chế pha thuần túy như QPSK (chỉ quyết định dựa trên dấu tại ngưỡng $0$), phép co dương $g_i$ không làm đổi miền quyết định. Trái lại, đối với \textbf{16-QAM vuông}, ranh giới phân tách vòng trong ($\pm 1/\sqrt{10}$) và vòng ngoài ($\pm 3/\sqrt{10}$) nằm cố định tại ngưỡng biên độ $\pm 2/\sqrt{10}$: nếu đưa trực tiếp $\widetilde{s}_i$ vào bộ giải điều chế, các điểm vòng ngoài khi bị co với $g_i < 2/3$ sẽ rơi nhầm hàng loạt vào vùng quyết định vòng trong!
+
+Do đó, trước khi đưa tới bộ quyết định cứng 16-QAM chuẩn hóa, đầu ra MMSE bắt buộc phải qua khâu \textbf{hiệu chỉnh hệ số khuếch đại} (\textit{gain unbiasing}) như trên Hình~\ref{fig:mmse_unbias}:
+\begin{equation}
+    z_i = \frac{\widetilde{s}_i}{g_i} = s_i + \frac{1}{g_i}\sum_{m \ne i} Q_{im}\,s_m + \frac{[\mathbf{W}_{\mathrm{MMSE}}\mathbf{n}]_i}{g_i}, \qquad i \in \{1, 2\}.
+    \label{eq:mmse_unbiased}
+\end{equation}
+(Thao tác chia $z_i = \widetilde{s}_i/g_i$ hoàn toàn tương đương về mặt quyết định với việc nhân các ngưỡng quyết định $\pm 2/\sqrt{10}$ của 16-QAM với $g_i$).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=0.7cm,
+    blk/.style={draw, thick, rounded corners=2pt, minimum height=0.95cm, minimum width=2.3cm, align=center, font=\footnotesize, fill=blue!6},
+    arr/.style={->, >=Stealth, thick}
+]
+    \node[blk] (pair) {Ghép quan sát\\$\mathbf{y} = [Y_1[a],Y_2[a],Y_1^*[b],Y_2^*[b]]^\tran$};
+    \node[blk, right=of pair] (wmmse) {Lọc tuyến tính MMSE\\$\widetilde{\mathbf{s}} = (\mathbf{G}^\herm\mathbf{G} + \frac{N_0}{E_s}\mathbf{I}_2)^{-1}\mathbf{G}^\herm\mathbf{y}$};
+    \node[blk, right=of wmmse, fill=orange!12] (unbias) {Khử co chòm sao\\$z_i = \widetilde{s}_i / g_i,\ g_i = [\mathbf{W}\mathbf{G}]_{ii}$};
+    \node[blk, below=0.8cm of unbias] (slice) {Quyết định cứng\\16-QAM ($\pm 2/\sqrt{10}$)};
+
+    \draw[arr] (pair) -- node[above, font=\scriptsize] {$\mathbf{y}$} (wmmse);
+    \draw[arr] (wmmse) -- node[above, font=\scriptsize] {$\widetilde{s}_1, \widetilde{s}_2$} (unbias);
+    \draw[arr] (unbias) -- node[right, font=\scriptsize] {$z_1, z_2$} (slice);
+    \draw[arr] (slice.west) -- node[above, font=\scriptsize] {Bit khôi phục $\hat{\mathbf{b}}$} ([xshift=-1.4cm]slice.west);
+\end{tikzpicture}
+\caption{Chuỗi xử lý giải mã SFBC-MMSE kèm bước hiệu chỉnh hệ số khuếch đại $g_i$ cho 16-QAM.}
+\label{fig:mmse_unbias}
+\end{figure}
+
+\subsubsection{Sự trùng khít giữa MMSE đã hiệu chỉnh và ZF trên kênh phẳng}
+Một tính chất lý thuyết rất hữu ích để kiểm thử chéo mã nguồn mô phỏng là xét trường hợp kênh phẳng $H_{ij}[a] = H_{ij}[b]$, khi đó $\mathbf{G}^\herm\mathbf{G} = c\mathbf{I}_2$ theo~\eqref{eq:alamouti_orth}. Thay vào~\eqref{eq:mmse_receiver} và~\eqref{eq:mmse_bias}:
+\begin{equation}
+    \widetilde{\mathbf{s}} = \left(c\mathbf{I}_2 + \frac{N_0}{E_s}\mathbf{I}_2\right)^{-1}\mathbf{G}^\herm\mathbf{y} = \frac{1}{c + N_0/E_s}\mathbf{G}^\herm\mathbf{y}, \qquad
+    g_1 = g_2 = \frac{c}{c + N_0/E_s}.
+    \label{eq:flat_mmse_gain}
+\end{equation}
+Sau bước hiệu chỉnh độ lợi~\eqref{eq:mmse_unbiased}, thừa số vô hướng $(c + N_0/E_s)$ ở tử và mẫu triệt tiêu lẫn nhau:
+\begin{equation}
+    \mathbf{z}_{\mathrm{MMSE}} = \frac{\widetilde{\mathbf{s}}}{g_1} = \frac{1}{c}\mathbf{G}^\herm\mathbf{y} = \big(\mathbf{G}^\herm\mathbf{G}\big)^{-1}\mathbf{G}^\herm\mathbf{y} = \mathbf{z}_{\mathrm{ZF}}.
+    \label{eq:mmse_eq_zf_flat}
+\end{equation}
+Như vậy, \textbf{trên kênh phẳng (và hoàn toàn tương tự đối với bộ cân bằng 1-tap của hệ thống $1\times 1$ SISO-OFDM), đầu ra MMSE sau khi khử chệch bằng đúng đầu ra ZF trên từng mẫu thu} nên luôn đưa ra cùng một quyết định bit. Sự khác biệt hiệu năng giữa MMSE và ZF chỉ xuất hiện khi kênh có tính chọn lọc tần số làm $H[a] \ne H[b]$ ($p_{12} \ne 0$).
+
+% ------------------------------------------------------------------------------
+% 1.7 CHỈ TIÊU ĐÁNH GIÁ CHẤT LƯỢNG BER VÀ SER
+% ------------------------------------------------------------------------------
+\subsection{Các chỉ tiêu đánh giá chất lượng hệ thống (BER và SER)}
+
+\subsubsection{Định nghĩa BER, SER và bất đẳng thức liên hệ}
+Chất lượng truyền dẫn số ở lớp vật lý được định lượng qua tỷ lệ lỗi bit (\textit{Bit Error Rate} -- BER) và tỷ lệ lỗi ký hiệu (\textit{Symbol Error Rate} -- SER), tính trên toàn bộ các ký hiệu \textbf{thông tin} $(s_1, s_2)$ được khôi phục:
+\begin{equation}
+    \mathrm{BER} = \frac{N_{\text{bit sai}}}{N_{\text{tổng bit thông tin}}}, \qquad
+    \mathrm{SER} = \frac{N_{\text{ký hiệu sai}}}{N_{\text{tổng ký hiệu thông tin}}}.
+    \label{eq:ber_ser_def}
+\end{equation}
+Với điều chế 16-QAM ($k_{\mathrm{bit}} = 4$ bit/ký hiệu), mỗi ký hiệu quyết định sai chứa ít nhất $1$ bit sai và tối đa $4$ bit sai. Do đó, mọi kết quả đo thực nghiệm hợp lệ luôn bị kẹp chặt bởi bất đẳng thức:
+\begin{equation}
+    \frac{\mathrm{SER}}{4} \le \mathrm{BER} \le \mathrm{SER}.
+    \label{eq:ber_ser_bounds}
+\end{equation}
+Nhờ gán mã Gray, tại vùng tỷ số tín hiệu trên nhiễu cao nơi biến cố nhảy sang điểm lân cận gần nhất chiếm ưu thế, mỗi lỗi ký hiệu xấp xỉ chỉ gây ra $1$ lỗi bit nên $\mathrm{BER} \approx \mathrm{SER}/4$ \cite{thanh_lecture}. Ở vùng SNR thấp hoặc trong các hố fading sâu của kênh Rayleigh, ký hiệu thu có thể nhảy qua nhiều ngưỡng quyết định làm tỷ số $\mathrm{BER}/\mathrm{SER}$ lớn hơn $1/4$.
+
+\subsubsection{Công thức chuẩn lý thuyết của 16-QAM vuông mã Gray trên kênh AWGN}
+Xét hệ thống SISO-OFDM 16-QAM trên kênh AWGN thuần túy $Y[k] = X[k] + N[k]$ với $E_s = 1$ và $N[k] \sim \CN(0, N_0)$. Khoảng cách từ một điểm chòm sao tới ngưỡng quyết định gần nhất trên mỗi trục $I$ hoặc $Q$ là $d_{\min}/2 = 1/\sqrt{10}$, trong khi độ lệch chuẩn nhiễu mỗi trục là $\sigma = \sqrt{N_0/2}$. Chuẩn hóa khoảng cách ngưỡng theo độ lệch chuẩn nhiễu và thay $N_0 = 1/(4\gamma_b)$ từ~\eqref{eq:ebn0_to_n0}:
+\begin{equation}
+    A = \frac{d_{\min}/2}{\sqrt{N_0/2}} = \frac{1/\sqrt{10}}{\sqrt{N_0/2}} = \sqrt{\frac{1}{5 N_0}} = \sqrt{\frac{4}{5}\gamma_b}.
+    \label{eq:A_factor}
+\end{equation}
+
+Trên một nhánh 4-PAM, hai mức bên trong ($\pm 1/\sqrt{10}$) bị bao quanh bởi hai ngưỡng nên có xác suất vượt ngưỡng là $2Q(A)$, còn hai mức biên ngoài ($\pm 3/\sqrt{10}$) chỉ bị chặn một phía nên có xác suất vượt ngưỡng là $Q(A)$ \cite{thanh_lecture, proakis2008}. Lấy trung bình trên 4 mức đồng xác suất cho xác suất lỗi của một trục là $P_{\text{4-PAM}} = \frac{1}{4}\big(2\cdot 2Q(A) + 2\cdot Q(A)\big) = \frac{3}{2}Q(A)$. Vì một ký hiệu 16-QAM được giải mã đúng khi và chỉ khi cả hai nhánh $I$ và $Q$ độc lập cùng đúng, xác suất lỗi ký hiệu \textbf{chính xác} trên kênh AWGN là:
+\begin{equation}
+    \mathrm{SER}_{\text{16-QAM, AWGN}} = 1 - \big(1 - P_{\text{4-PAM}}\big)^2 = 3\,Q(A) - \frac{9}{4}\,Q^2(A), \qquad A = \sqrt{\frac{4}{5}\gamma_b}.
+    \label{eq:ser_awgn_exact}
+\end{equation}
+
+Đối với tỷ lệ lỗi bit của ánh xạ Gray trên một trục: bit dấu $b_0$ bị sai với xác suất $Q(A)$ khi phát mức $\pm 1$ và xác suất $Q(3A)$ khi phát mức $\pm 3$, cho trung bình $P_{b_0} = \frac{1}{2}\big(Q(A) + Q(3A)\big)$; bit biên độ $b_1$ bị sai với xác suất $Q(A) + Q(3A)$ khi phát mức $\pm 1$ và xác suất $Q(A) - Q(5A)$ khi phát mức $\pm 3$, cho trung bình $P_{b_1} = \frac{1}{2}\big(2Q(A) + Q(3A) - Q(5A)\big)$. Lấy trung bình đều giữa $P_{b_0}$ và $P_{b_1}$ thu được công thức \textbf{BER chính xác} trên toàn dải $E_b/N_0$ \cite{simon2005}:
+\begin{equation}
+    \mathrm{BER}_{\text{16-QAM, AWGN}} = \frac{3}{4}\,Q(A) + \frac{1}{2}\,Q(3A) - \frac{1}{4}\,Q(5A).
+    \label{eq:ber_awgn_exact}
+\end{equation}
+Ở vùng $E_b/N_0$ lớn, các số hạng bậc cao $Q^2(A), Q(3A), Q(5A)$ suy giảm rất nhanh so với $Q(A)$, khi đó~\eqref{eq:ber_awgn_exact} quy về công thức xấp xỉ quen thuộc trong bài giảng \cite{thanh_lecture}:
+\begin{equation}
+    \mathrm{BER}_{\text{16-QAM, AWGN}} \approx \frac{3}{4}\,Q(A) = \frac{3}{8}\operatorname{erfc}\!\left(\sqrt{\frac{2}{5}\gamma_b}\right) \approx \frac{\mathrm{SER}_{\text{16-QAM, AWGN}}}{4}.
+    \label{eq:ber_awgn_approx}
+\end{equation}
+Hai công thức chính xác~\eqref{eq:ser_awgn_exact} và~\eqref{eq:ber_awgn_exact} đóng vai trò chuẩn kiểm định bắt buộc cho toàn chuỗi phát--thu OFDM ở cả vùng SNR thấp lẫn SNR cao trước khi đưa kênh fading Rayleigh vào mô phỏng.
+
+\subsubsection{Bậc phân tập trên kênh Rayleigh và nguyên lý ước lượng Monte Carlo}
+Trên kênh fading Rayleigh phẳng với CSI hoàn hảo, xác suất lỗi trung bình là kỳ vọng của công thức AWGN có điều kiện theo phân bố của SNR tức thời sau kết hợp ($\gamma_b |H|^2$ cho SISO và $\frac{1}{2}\gamma_b \sum_{i,j}|H_{ij}|^2$ cho $2\times 2$ SFBC). Ở vùng $E_b/N_0$ cao, đường cong BER tiệm cận quy luật lũy thừa $\mathrm{BER} \propto \gamma_b^{-d}$, trong đó bậc phân tập hiệu dụng $d$ được đo từ độ dốc trên đồ thị bán logarit:
+\begin{equation}
+    d \approx -10\,\frac{\Delta \log_{10}(\mathrm{BER})}{\Delta (E_b/N_0)_{\mathrm{dB}}}.
+    \label{eq:diversity_slope}
+\end{equation}
+Về mặt lý thuyết, SISO có $d = 1$ còn $2\times 2$ SFBC trực giao trên kênh Rayleigh độc lập có $d = 4$.
+
+Trong mô phỏng Monte Carlo theo lô các khối OFDM độc lập:
+\begin{itemize}[leftmargin=0.8cm, itemsep=2pt]
+    \item \textbf{Độ tin cậy theo số lỗi quan sát:} Sai số chuẩn tương đối của ước lượng tỷ lệ lỗi tỷ lệ nghịch với căn bậc hai số lỗi đếm được ($\approx 1/\sqrt{N_{\text{lỗi}}}$). Vì vậy, mỗi điểm $E_b/N_0$ cần tích lũy đủ tối thiểu $200$--$300$ lỗi bit \textbf{và} lỗi ký hiệu (hoặc chạm trần ngân sách số khối) để đường cong thực nghiệm mượt và tin cậy.
+    \item \textbf{Cận trên thống kê khi quan sát 0 lỗi:} Tại vùng $E_b/N_0$ cao của hệ thống phân tập bậc 4, mô phỏng hữu hạn $B$ khối OFDM độc lập có thể ghi nhận $0$ lỗi (không thể biểu diễn trực tiếp $\log_{10}(0)$ trên trục logarit). Do các bit trong cùng một khối OFDM chịu chung một hiện thực kênh fading nên lỗi có tương quan nội khối, cận trên tin cậy $95\%$ được xác lập chặt chẽ theo số khối độc lập $B$ dựa trên phân phối nhị thức $(1 - p_{\text{khối}})^B \ge 0{,}05$:
+    \begin{equation}
+        p_{\text{ub}, 95\%} = 1 - 0{,}05^{1/B},
+        \label{eq:zero_err_ub95}
+    \end{equation}
+    vừa là cận trên $95\%$ cho xác suất một khối OFDM có lỗi, vừa là cận trên bảo thủ cho tỷ lệ lỗi bit và lỗi ký hiệu trung bình của điểm khảo sát đó.
+\end{itemize}
+
+% ==============================================================================
+% CHƯƠNG 2: MÔ PHỎNG HỆ THỐNG (KHUNG ĐẦU MỤC - CHỜ CHẠY KIỂM THỬ THỰC TẾ)
+% ==============================================================================
+\newpage
+\section{MÔ PHỎNG HỆ THỐNG 2$\times$2 MIMO-OFDM}
+
+\textit{[Ghi chú: Toàn bộ số liệu kiểm thử tích hợp và chi tiết thực thi của Chương 2 sẽ được hoàn thiện sau khi chạy kiểm thử mã nguồn MATLAB thực tế.]}
+
+\subsection{Mô hình hệ thống và giả thiết}
+\subsubsection{Sơ đồ khối hệ thống mô phỏng}
+\textit{[Trình bày sơ đồ luồng dữ liệu phát -- kênh 2$\times$2 Rayleigh + AWGN -- thu MMSE/ZF và kịch bản đối chứng SISO-OFDM.]}
+
+\subsubsection{Mô hình kênh truyền, nhiễu và giả thiết máy thu}
+\textit{[Trình bày giả thiết Block Fading, đồng bộ lý tưởng, CSI hoàn hảo và kiểm chứng tương đương miền thời gian -- miền tần số.]}
+
+\subsubsection{Chỉ số đánh giá hiệu năng (BER/SER)}
+\textit{[Quy trình đếm lỗi bit, lỗi ký hiệu và tiêu chí dừng sớm Monte Carlo.]}
+
+\subsection{Thiết kế tham số mô phỏng}
+\subsubsection{Bảng tham số mô phỏng hệ thống}
+\textit{[Bảng tổng hợp cấu hình chốt: $N_t=N_r=2$, $N_{\mathrm{FFT}}=64$, $N_{\mathrm{CP}}=16$, 16-QAM Gray, 3 profile kênh, dải $E_{b,\text{hữu ích}}/N_0$, seed tái lập.]}
+
+\subsubsection{Kiểm tra điều kiện CP và chuẩn hóa năng lượng}
+\textit{[Đối chiếu điều kiện $N_{\mathrm{CP}} \ge d_{\max}$, bảo toàn năng lượng qua IFFT/FFT và phương sai nhiễu $N_0$.]}
+
+\subsection{Thuật toán sử dụng}
+\subsubsection{Điều chế 16-QAM Gray, mã hóa SFBC và điều chế OFDM}
+\textit{[Trình bày thuật toán phía phát.]}
+
+\subsubsection{Giải điều chế OFDM và giải mã cân bằng SFBC-MMSE / SFBC-ZF}
+\textit{[Trình bày thuật toán vector hóa ma trận $2\times 2$ trên từng cặp sóng mang và bước hiệu chỉnh gain $g_i$.]}
+
+\subsection{Triển khai trên MATLAB}
+\subsubsection{Cấu trúc project theo file}
+\textit{[Bảng mô tả các module trong \texttt{tx/}, \texttt{channel/}, \texttt{rx/} và các script điều phối.]}
+
+\subsubsection{Quy trình chạy mô phỏng và kiểm thử tích hợp (Pseudocode)}
+\textit{[Mã giả vòng lặp quét $E_b/N_0$ và các bài kiểm thử đơn vị/tích hợp.]}
+
+% ==============================================================================
+% CHƯƠNG 3: ĐÁNH GIÁ VÀ KẾT LUẬN (KHUNG ĐẦU MỤC - CHỜ CHẠY KIỂM THỬ THỰC TẾ)
+% ==============================================================================
+\newpage
+\section{ĐÁNH GIÁ VÀ KẾT LUẬN}
+
+\textit{[Ghi chú: Các bảng số liệu, đồ thị 300 dpi và phân tích định lượng của Chương 3 sẽ được cập nhật sau khi thu thập kết quả chạy mô phỏng MATLAB thực tế.]}
+
+\subsection{Kết quả mô phỏng}
+\subsubsection{Kiểm chuẩn SISO-OFDM 16-QAM trên kênh AWGN và kênh Rayleigh phẳng}
+\textit{[Đối chiếu kết quả mô phỏng với công thức lý thuyết và kiểm chứng MMSE trùng ZF trên kênh phẳng.]}
+
+\subsubsection{Đánh giá BER và SER của 2$\times$2 MIMO-OFDM và so sánh với 1$\times$1 SISO-OFDM}
+\textit{[Đồ thị BER, SER theo $E_{b,\text{hữu ích}}/N_0$ và nội suy độ lợi dB tại ngưỡng $\mathrm{BER} = 10^{-3}$.]}
+
+\subsubsection{So sánh bộ cân bằng SFBC-MMSE, SFBC-ZF và ảnh hưởng chọn lọc tần số}
+\textit{[So sánh trên kênh \texttt{main} và kênh \texttt{long}, phân tích hiện tượng sàn lỗi khi dùng chung $H[a]$ cho cả cặp sóng mang.]}
+
+\subsubsection{Biểu đồ chòm sao 16-QAM trước và sau cân bằng MMSE}
+\textit{[Phân tích chòm sao tại $E_b/N_0 = 5\text{ dB}$ và $20\text{ dB}$.]}
+
+\subsection{Phân tích và thảo luận}
+\subsubsection{Xu hướng BER/SER, tỷ số BER/SER và độ dốc phân tập}
+\textit{[Thảo luận bậc phân tập thực nghiệm và độ tin cậy thống kê ở vùng lỗi thấp.]}
+
+\subsubsection{Vai trò của cân bằng MMSE và bước hiệu chỉnh độ lợi $g_i$}
+\textit{[Phân tích tác động của điều chuẩn nhiễu và khử co chòm sao.]}
+
+\subsubsection{Ảnh hưởng của các tham số hệ thống và profile kênh đa đường}
+\textit{[Đánh giá ảnh hưởng của độ trải trễ, tương quan tần số $|R_H(1)|$ và độ dài CP.]}
+
+\subsection{Kết luận}
+\textit{[Tổng kết các kết quả chính đạt được của đề tài.]}
+
+\subsection{Hướng phát triển}
+\textit{[Đề xuất mở rộng: ước lượng kênh bằng pilot LS/LMMSE, khảo sát sai lệch đồng bộ/Doppler, giải điều chế mềm kết hợp mã sửa lỗi kênh FEC.]}
+
+\subsection{Các giả thiết và hạn chế}
+\textit{[Nêu rõ các giả thiết lý tưởng hóa trong mô phỏng hiện tại: CSI hoàn hảo, kênh tĩnh theo khối, chưa chèn băng bảo vệ và sóng mang pilot.]}
+
+% ==============================================================================
+% TÀI LIỆU THAM KHẢO
+% ==============================================================================
+\newpage
+\begin{thebibliography}{99}
+\addcontentsline{toc}{section}{TÀI LIỆU THAM KHẢO}
+
+\bibitem{thanh_lecture}
+N. H. Thanh, \textit{Bài giảng Thông tin số (ET3250)}, Chương 2 (tr.~25--30), Chương 4 (tr.~103--129), Chương 5 (tr.~167--171) và Chương 6 (tr.~237--245), Trường Điện -- Điện tử, Đại học Bách khoa Hà Nội.
+
+\bibitem{alamouti1998}
+S. M. Alamouti, ``A simple transmit diversity technique for wireless communications,'' \textit{IEEE Journal on Selected Areas in Communications}, vol.~16, no.~8, pp.~1451--1458, Oct. 1998, doi: \href{https://doi.org/10.1109/49.730453}{10.1109/49.730453}.
+
+\bibitem{leruyet2004}
+D. Le Ruyet, B. Ozbek, and H. Vu Thien, ``Space-frequency block-coded OFDM systems over fast fading channels,'' in \textit{Proc. International OFDM-Workshop (InOWo)}, Dresden, Germany, Sept. 2004. [Online]. Available: \url{https://easytp.cnam.fr/leruyet/Publications/ofdm04_2.pdf}.
+
+\bibitem{vannee2000}
+R. van Nee and R. Prasad, \textit{OFDM for Wireless Multimedia Communications}. Boston, MA, USA: Artech House, 2000.
+
+\bibitem{proakis2008}
+J. G. Proakis and M. Salehi, \textit{Digital Communications}, 5th ed. Boston, MA, USA: McGraw-Hill, 2008.
+
+\bibitem{goldsmith2005}
+A. Goldsmith, \textit{Wireless Communications}. Cambridge, UK: Cambridge University Press, 2005, doi: 10.1017/CBO9780511841224.
+
+\bibitem{tse2005}
+D. Tse and P. Viswanath, \textit{Fundamentals of Wireless Communication}. Cambridge, UK: Cambridge University Press, 2005.
+
+\bibitem{simon2005}
+M. K. Simon and M.-S. Alouini, \textit{Digital Communication over Fading Channels}, 2nd ed. Hoboken, NJ, USA: Wiley-IEEE Press, 2005.
+
+\end{thebibliography}
+
+\end{document}
